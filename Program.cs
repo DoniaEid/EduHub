@@ -13,19 +13,17 @@ namespace EduHub
             builder.Services.AddControllersWithViews();
 
             //DbContext
-            builder.Services.AddDbContext<EduHubDbContext>
-                (option =>option.UseSqlServer
-                  (builder.Configuration.GetConnectionString("DBConnection"))
-              );
+            builder.Services.AddDbContext<EduHubDbContext>(options =>
+            {
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DBConnection"));
+            });
 
 
 
-
-
-
-
-
-
+            builder.Services
+                   .AddIdentity<ApplicationUser, IdentityRole>()
+                   .AddEntityFrameworkStores<EduHubDbContext>();
+                 
 
 
 

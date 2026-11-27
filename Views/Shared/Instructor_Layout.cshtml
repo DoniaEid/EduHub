@@ -1,0 +1,123 @@
+﻿
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>@ViewData["Title"] - EduHub Instructor Studio</title>
+
+    <link rel="stylesheet" href="~/css/InstructorLayout.css" />
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <aside class="sidebar">
+
+            <div class="sidebar-header">
+                <div class="logo-badge">E</div>
+                <h2>EduHub</h2>
+            </div>
+
+            <div class="user-profile-mini">
+                <div class="avatar">MS</div>
+
+                <div class="info">
+                    <h4>Maya Sinclair</h4>
+                    <span>Instructor</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+
+                <a href="#" class="nav-item active"
+                   data-target="dashboard-view">
+                    <i class="fa-solid fa-house"></i>
+                    Dashboard
+                </a>
+
+                <a href="#" class="nav-item"
+                   data-target="courses-view">
+                    <i class="fa-solid fa-book"></i>
+                    My Courses
+                </a>
+
+                <a href="#" class="nav-item"
+                   data-target="builder-view">
+                    <i class="fa-solid fa-circle-plus"></i>
+                    Course Builder
+                </a>
+
+                <a href="#" class="nav-item"
+                   data-target="analytics-view">
+                    <i class="fa-solid fa-chart-line"></i>
+                    Analytics
+                </a>
+
+                <a href="#" class="nav-item"
+                   data-target="earnings-view">
+                    <i class="fa-solid fa-wallet"></i>
+                    Earnings & Payouts
+                </a>
+
+                <a href="#" class="nav-item"
+                   data-target="reviews-view">
+                    <i class="fa-solid fa-star"></i>
+                    Reviews
+                </a>
+
+                <a href="#" class="nav-item"
+                   data-target="settings-view">
+                    <i class="fa-solid fa-gear"></i>
+                    Settings
+                </a>
+
+            </nav>
+
+        </aside>
+
+        <main class="main-content">
+
+            <header class="top-bar">
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+
+                    <input type="text"
+                           placeholder="Search courses, students, questions...">
+                </div>
+
+                <div class="top-actions">
+
+                    <button type="button" class="icon-btn">
+                        <i class="fa-regular fa-bell"></i>
+                        <span class="badge">3</span>
+                    </button>
+
+                    <div class="user-avatar-top">MS</div>
+
+                </div>
+
+            </header>
+
+            <div class="content-body">
+                @RenderBody()
+            </div>
+
+        </main>
+
+    </div>
+
+    <script src="~/js/InstructorLayout.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

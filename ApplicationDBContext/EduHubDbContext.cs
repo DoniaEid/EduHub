@@ -1,24 +1,54 @@
 ﻿
 namespace EduHub.ApplicationDBContext
 {
-    public class EduHubDbContext:DbContext
+    public class EduHubDbContext : IdentityDbContext<ApplicationUser>
     {
-        public DbSet<Course> course;
+        public DbSet<Course> Courses { get; set; }
 
-        public EduHubDbContext(DbContextOptions<EduHubDbContext> options)
-           : base(options)
+        public EduHubDbContext(
+            DbContextOptions<EduHubDbContext> options)
+            : base(options)
         {
-
         }
 
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        protected override void OnModelCreating(
+            ModelBuilder modelBuilder)
         {
-
-            modelBuilder.ApplyConfigurationsFromAssembly(typeof(EduHubDbContext).Assembly);
-
             base.OnModelCreating(modelBuilder);
+            modelBuilder.Entity<LessonProgress>()
+            .HasOne(lp => lp.Lesson)
+            .WithMany(l => l.LessonProgresses)
+            .HasForeignKey(lp => lp.LessonId)
+            .OnDelete(DeleteBehavior.NoAction);
 
+
+
+            modelBuilder.Entity<CourseEnrollment>()
+            .HasOne(e => e.Student)
+            .WithMany(s => s.CourseEnrollments)
+            .HasForeignKey(e => e.StudentId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<FavouriteCourse>()
+            .HasOne(f => f.Student)
+            .WithMany(s => s.FavouriteCourses)
+            .HasForeignKey(f => f.StudentId)
+            .OnDelete(DeleteBehavior.NoAction);
+
+
+
+
+            modelBuilder.Entity<ReviewCourse>()
+            .HasOne(r => r.Student)
+            .WithMany(s => s.CourseReviews)
+            .HasForeignKey(r => r.StudentId)
+            .OnDelete(DeleteBehavior.NoAction);
         }
+
+
+
+
+
 
     }
 }
