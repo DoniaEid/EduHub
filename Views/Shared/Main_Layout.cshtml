@@ -1,0 +1,280 @@
+﻿
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduHub - Unlock Your Potential Through Learning</title>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans & Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/css/Main/Main_Layout.css" asp-append-version="true" />
+    <script src="~/js/Main_Layout.js" defer></script>
+    @RenderSection("Styles", required: false)
+</head>
+<body>
+
+
+    <header class="ed-navbar">
+        <div class="container-fluid px-lg-4">
+            <div class="d-flex align-items-center justify-content-between gap-2 gap-lg-3">
+
+                <div class="d-flex align-items-center gap-3 flex-shrink-0">
+                    <a asp-controller="Home" asp-action="Index" class="ed-logo">
+                        <span class="ed-logo-icon"><i class="bi bi-mortarboard-fill"></i></span>
+                        <span>Edu<span class="ed-logo-highlight">Hub</span></span>
+                    </a>
+
+                    <div class="dropdown d-none d-lg-block">
+                        <button class="btn btn-outline-light text-dark border-0 fw-semibold dropdown-toggle px-2 py-1"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+
+                            <i class="bi bi-grid-fill me-1 text-primary"></i>
+                            <span data-i18n="categories">Categories</span>
+                        </button>
+
+                        @await Component.InvokeAsync("Categories")
+                    </div>
+                </div>
+
+
+                <div class="ed-nav-search flex-grow-1 mx-2 d-none d-md-block" style="max-width: 500px;">
+
+                    <form id="globalSearchForm"
+                          asp-controller="Courses"
+                          asp-action="Course"
+                          method="get"
+                          class="m-0">
+
+                        <div class="ed-search-wrapper">
+                            <i class="bi bi-search search-icon"></i>
+
+                            <input type="text"
+                                   name="TitleCourse"
+                                   id="globalSearchInput"
+                                   class="form-control ed-search-input"
+                                   placeholder="What skill do you want to master today?">
+                        </div>
+
+                    </form>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 flex-shrink-0">
+
+                    <button class="nav-control-btn" id="btnToggleTheme" title="Switch Light/Dark Mode">
+                        <i class="bi bi-moon-stars-fill text-primary" id="themeIcon"></i>
+                        <span class="d-none d-xl-inline" id="themeText">Dark</span>
+                    </button>
+
+                    <button class="nav-control-btn" id="btnToggleLang"  title="تغيير اللغة / Switch Language">
+                        <i class="bi bi-translate text-primary"></i>
+                        <span id="langText">العربية</span>
+                    </button>
+
+                    <a asp-controller="Courses" asp-action="Course" class="nav-link d-none d-xl-inline-block px-2" data-i18n="exploreCourses">Explore Courses</a>
+
+                    <a href="my-learning.html" class="nav-link d-none d-lg-inline-block px-2" data-i18n="myLearning">My Learning</a>
+
+                    <a href="wishlist.html" class="nav-badge-btn" title="View Wishlist">
+                        <i class="bi bi-heart fs-5"></i>
+                        <span class="wishlist-count-badge badge-count" style="display: none;">0</span>
+                    </a>
+
+                    <a href="cart.html" class="nav-badge-btn" title="View Shopping Cart">
+                        <i class="bi bi-cart3 fs-5"></i>
+                        <span class="cart-count-badge badge-count" style="display: none;">0</span>
+                    </a>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="dropdown">
+                            <button class="profile-btn" type="button"
+                                    data-bs-toggle="dropdown"
+                                    aria-expanded="false">
+                                <img src="@Url.Content("~/images/default-user.avif")"
+                                     alt="Profile"
+                                     class="profile-avatar" />
+
+                                <i class="bi bi-chevron-down"></i>
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-end profile-dropdown">
+
+                                <li class="profile-info">
+                                    <h6>
+                                        @User.FindFirst("FullName")?.Value
+                                    </h6>
+
+                                    <small>
+                                        @User.FindFirst(ClaimTypes.Email)?.Value
+                                    </small>
+                                </li>
+
+                                <li><hr class="dropdown-divider"></li>
+
+                                <li>
+                                    <a class="dropdown-item" href="#">
+                                        <i class="bi bi-play-circle text-primary"></i>
+                                        My Learning
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" href="#">
+                                        <i class="bi bi-heart text-danger"></i>
+                                        Wishlist
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item" href="#">
+                                        <i class="bi bi-award text-warning"></i>
+                                        Certificates
+                                    </a>
+                                </li>
+
+                                <li><hr class="dropdown-divider"></li>
+
+                                <li>
+                                    <form asp-controller="Account" asp-action="Logout" method="post">
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit" class="dropdown-item logout-item">
+                                            <i class="bi bi-box-arrow-right"></i>
+                                            Log Out
+                                        </button>
+                                    </form>
+                                </li>
+
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <div id="navAuthGuest" class="d-flex align-items-center gap-2 ms-1">
+
+                            <a asp-controller="Account"
+                               asp-action="Login"
+                               class="btn btn-outline-primary btn-sm px-3">
+                                Log In
+                            </a>
+
+                            <a asp-controller="Account"
+                               asp-action="Register"
+                               class="btn btn-primary btn-sm px-3">
+                                Sign Up
+                            </a>
+
+                        </div>
+                    }
+
+                    <div id="navAuthUser" class="dropdown d-none ms-1">
+                        <button class="btn p-0 border-0 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img id="navUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&h=80&q=80" alt="Profile" class="user-avatar-btn">
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-lg" style="min-width: 240px;">
+                            <li class="px-3 py-2 border-bottom">
+                                <div class="fw-bold" id="navUserName">Alex Reed</div>
+                                <div class="small text-muted" id="navUserEmail">alex.reed@eduhub.com</div>
+                            </li>
+                            <li><a class="dropdown-item mt-1" href="my-learning.html"><i class="bi bi-play-circle text-primary me-2"></i> <span data-i18n="myLearning">My Learning</span></a></li>
+                            <li><a class="dropdown-item" href="wishlist.html"><i class="bi bi-heart text-danger me-2"></i> <span data-i18n="wishlist">My Wishlist</span></a></li>
+                            <li><a class="dropdown-item" href="certificates.html"><i class="bi bi-award text-warning me-2"></i> Certificates</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right me-2"></i> Log Out</button></li>
+                        </ul>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="d-md-none mt-2">
+                <form class="m-0">
+                    <div class="ed-search-wrapper">
+                        <i class="bi bi-search search-icon"></i>
+                        <input type="text" class="form-control ed-search-input" placeholder="Search courses..." id="mobileSearchInput">
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </header>
+
+    @RenderBody()
+
+    <footer class="ed-footer">
+        <div class="container-fluid px-lg-5">
+            <div class="row g-4">
+
+                <div class="col-lg-4 col-md-6">
+                    <a href="index.html" class="ed-logo mb-3 d-inline-flex text-white">
+                        <span class="ed-logo-icon"><i class="bi bi-mortarboard-fill"></i></span>
+                        <span class="text-white">Edu<span style="color: var(--ed-primary);">Hub</span></span>
+                    </a>
+                    <p class="text-white-50 pe-lg-4 small">
+                        EduHub is an internationally recognized e-learning marketplace empowering lifelong learners and developers to achieve career breakthroughs through high-quality video courses and verified certificates.
+                    </p>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h6 class="ed-footer-title" data-i18n="topCategories">Top Categories</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small">
+                        <li><a href="courses.html?category=Web%20Development">Web Development</a></li>
+                        <li><a href="courses.html?category=Programming">Programming</a></li>
+                        <li><a href="courses.html?category=Data%20Science">Data Science</a></li>
+                        <li><a href="courses.html?category=Artificial%20Intelligence">Artificial Intelligence</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-2 col-md-6 col-6">
+                    <h6 class="ed-footer-title">Quick Links</h6>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small">
+                        <li><a href="courses.html" data-i18n="exploreCourses">Explore Courses</a></li>
+                        <li><a href="my-learning.html" data-i18n="myLearning">My Learning</a></li>
+                        <li><a href="cart.html" data-i18n="cart">Shopping Cart</a></li>
+                        <li><a href="wishlist.html" data-i18n="wishlist">Saved Wishlist</a></li>
+                        <li><a href="certificates.html">Verify Certificates</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <h6 class="ed-footer-title">Stay Updated</h6>
+                    <p class="text-white-50 small mb-3">Subscribe to our newsletter for weekly course discounts, code cheat-sheets, and career guides.</p>
+                    <form class="d-flex gap-2">
+                        <input type="email" required placeholder="Enter your email" class="form-control border-0 py-2 rounded-pill px-3">
+                        <button class="btn btn-primary btn-sm px-4" type="submit">Subscribe</button>
+                    </form>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom-bar d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <p class="text-white-50 small mb-0">&copy; 2026 EduHub Learning Inc. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.js"></script>
+
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>
+
+
+
+
+
+

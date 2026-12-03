@@ -1,0 +1,729 @@
+﻿:root {
+    --primary: #4f46e5;
+    --primary-dark: #3730a3;
+    --text-dark: #172033;
+    --text-muted: #687386;
+    --surface: #f7f8fc;
+    --border: #e3e7f1;
+    /* Section tints */
+    --tint-blue: #e8eef9;
+    --tint-violet: #f0eeff;
+    --tint-mint: #e9f7f2;
+    --tint-sand: #fdf6ea;
+    --dark-1: #111827;
+    --dark-2: #1b2340;
+    --dark-3: #2b2f6e;
+    --card-shadow: 0 8px 24px rgba(30, 35, 80, .06);
+    --card-shadow-hover: 0 22px 45px rgba(37, 52, 120, .20);
+    --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+
+main {
+    color: var(--text-dark);
+    overflow: hidden;
+}
+
+.home-section {
+    padding: 85px 0;
+    position: relative;
+}
+
+
+.surface,
+.bg-blue {
+    background: linear-gradient(180deg, #eaf0fa 0%, var(--tint-blue) 100%);
+}
+
+.bg-white {
+    background: #ffffff;
+}
+
+.bg-violet {
+    background: linear-gradient(135deg, var(--tint-violet) 0%, #f8f7ff 100%);
+}
+
+.bg-mint {
+    background: linear-gradient(135deg, var(--tint-mint) 0%, #f4fcf9 100%);
+}
+
+.bg-sand {
+    background: linear-gradient(135deg, var(--tint-sand) 0%, #fffaf2 100%);
+}
+
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 25px;
+    margin-bottom: 38px;
+}
+
+.section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--primary);
+    background: #e7e5ff;
+    border: 1px solid rgba(79, 70, 229, .15);
+    border-radius: 30px;
+    padding: 8px 15px;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 16px;
+}
+
+.section-title {
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: var(--text-dark);
+}
+
+.section-subtitle {
+    color: var(--text-muted);
+    margin: 0;
+    line-height: 1.7;
+}
+
+.btn-outline-primary {
+    border-color: var(--primary);
+    color: var(--primary);
+    border-radius: 10px;
+    font-weight: 600;
+    padding: 11px 18px;
+    transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out), background .25s ease, color .25s ease;
+}
+
+    .btn-outline-primary:hover {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 22px rgba(79, 70, 229, .3);
+    }
+
+
+.hero-section {
+    padding: 85px 0 100px;
+    background: radial-gradient(circle at 85% 20%, #e4e1ff 0, transparent 38%), radial-gradient(circle at 10% 90%, #dff3ff 0, transparent 35%), linear-gradient(135deg, #fff 50%, #f4f5ff);
+}
+
+.hero-title {
+    font-size: clamp(38px, 5vw, 60px);
+    font-weight: 850;
+    line-height: 1.15;
+    margin-bottom: 22px;
+    color: var(--text-dark);
+}
+
+.highlight-text {
+    display: block;
+    color: var(--primary);
+}
+
+.hero-lead {
+    color: var(--text-muted);
+    font-size: 17px;
+    line-height: 1.8;
+    max-width: 580px;
+    margin-bottom: 28px;
+}
+
+.hero-search-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 9px 10px 9px 17px;
+    box-shadow: 0 10px 30px rgba(30, 35, 80, .07);
+    max-width: 580px;
+    transition: box-shadow .3s ease, border-color .3s ease;
+}
+
+    .hero-search-box:focus-within {
+        border-color: var(--primary);
+        box-shadow: 0 12px 34px rgba(79, 70, 229, .2);
+    }
+
+.search-icon {
+    color: var(--text-muted);
+}
+
+.hero-search-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    padding: 10px 0;
+}
+
+.hero-search-box .btn {
+    background: var(--primary);
+    border: none;
+    border-radius: 10px;
+    padding: 12px 20px;
+    white-space: nowrap;
+    transition: transform .25s var(--ease-out), background .25s ease;
+}
+
+    .hero-search-box .btn:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+    }
+
+.hero-perks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 25px;
+}
+
+    .hero-perks span {
+        color: var(--text-muted);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .hero-perks i {
+        color: #16a34a;
+        margin-right: 5px;
+    }
+
+.hero-img-container {
+    position: relative;
+    padding: 15px;
+}
+
+.hero-main-img {
+    width: 100%;
+    height: 440px;
+    object-fit: cover;
+    border-radius: 25px;
+    box-shadow: 0 20px 50px rgba(30, 35, 80, .15);
+}
+
+.hero-floating-card {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    background: white;
+    padding: 15px 18px;
+    border-radius: 15px;
+    box-shadow: 0 10px 35px rgba(30, 35, 80, .13);
+    animation: breathe 3.6s ease-in-out infinite;
+    will-change: transform;
+}
+
+    .hero-floating-card > i {
+        font-size: 25px;
+        color: var(--primary);
+    }
+
+    .hero-floating-card strong,
+    .hero-floating-card span {
+        display: block;
+    }
+
+    .hero-floating-card strong {
+        font-size: 13px;
+    }
+
+    .hero-floating-card span {
+        font-size: 11px;
+        color: var(--text-muted);
+    }
+
+/* فوق يمين */
+.hero-card-1 {
+    top: 50px;
+    right: -10px;
+    left: auto;
+    transform-origin: top right;
+}
+
+/* تحت شمال */
+.hero-card-2 {
+    bottom: 45px;
+    left: -10px;
+    right: auto;
+    transform-origin: bottom left;
+    animation-delay: -1.8s;
+}
+
+/* ==========================================================
+   Equal-height grid items
+   ========================================================== */
+
+#categoriesGrid > div,
+#featuredCoursesGrid > div,
+#bestSellingCoursesGrid > div,
+#freeCoursesGrid > div {
+    display: flex;
+}
+
+#categoriesGrid .card,
+#featuredCoursesGrid .card,
+#bestSellingCoursesGrid .card,
+#freeCoursesGrid .card {
+    width: 100%;
+}
+
+
+.category-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    height: 100%;
+    padding: 1.5rem 1.25rem;
+    background: var(--ed-bg-card, #ffffff);
+    border: 1px solid var(--ed-border, var(--border));
+    border-radius: 18px;
+    color: inherit;
+    text-decoration: none;
+    overflow: hidden;
+    box-shadow: var(--card-shadow);
+    transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out), border-color .35s ease;
+    will-change: transform;
+}
+
+    /* خط التدرج اللي بيظهر فوق الكارت */
+    .category-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, #2563eb, #06b6d4);
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform .45s var(--ease-out);
+    }
+
+    /* لمعة بتعدي على الكارت */
+    .category-card::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -80%;
+        width: 50%;
+        height: 100%;
+        background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+        transform: skewX(-20deg);
+        transition: left .7s var(--ease-out);
+        pointer-events: none;
+    }
+
+    .category-card:hover {
+        transform: translateY(-8px) scale(1.02);
+        border-color: rgba(37, 99, 235, .45);
+        box-shadow: var(--card-shadow-hover);
+        color: inherit;
+    }
+
+        .category-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .category-card:hover::after {
+            left: 130%;
+        }
+
+    .category-card:active {
+        transform: translateY(-3px) scale(.99);
+    }
+
+.category-icon-box {
+    width: 54px;
+    height: 54px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    font-size: 1.65rem;
+    color: #fff;
+    background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+    box-shadow: 0 6px 16px rgba(37, 99, 235, .35);
+    transition: transform .4s var(--ease-out), box-shadow .4s var(--ease-out);
+}
+
+.category-card:hover .category-icon-box {
+    transform: scale(1.12) rotate(-8deg);
+    box-shadow: 0 10px 22px rgba(37, 99, 235, .5);
+}
+
+.category-name {
+    font-weight: 800;
+    font-size: 1.05rem;
+    margin-bottom: .25rem;
+    color: var(--text-dark);
+    transition: color .25s ease;
+}
+
+.category-card:hover .category-name {
+    color: #2563eb;
+}
+
+.category-count {
+    font-size: .85rem;
+    color: var(--text-muted);
+}
+
+/* ==========================================================
+   Course Cards  (نفس الحركة)
+   ========================================================== */
+
+.course-card {
+    transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out), border-color .35s ease;
+    will-change: transform;
+}
+
+    .course-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--card-shadow-hover);
+    }
+
+/* ==========================================================
+   Instructor Banner  (غامق + العنوان ظاهر)
+   ========================================================== */
+
+.instructor-banner {
+    position: relative;
+    padding: 65px;
+    border-radius: 25px;
+    color: #fff;
+    background: linear-gradient(135deg, var(--dark-1) 0%, var(--dark-2) 55%, var(--dark-3) 100%);
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(17, 24, 39, .35);
+}
+
+    .instructor-banner::after {
+        content: "";
+        position: absolute;
+        top: -80px;
+        right: -80px;
+        width: 340px;
+        height: 340px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(129, 140, 248, .35) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    /* السبب في اختفاء العنوان: لونه كان غامق على خلفية غامقة */
+    .instructor-banner :is(h1, h2, h3, h4) {
+        color: #ffffff !important;
+    }
+
+    .instructor-banner h2 {
+        font-size: clamp(28px, 4vw, 42px);
+        font-weight: 800;
+        margin: 18px 0;
+    }
+
+    .instructor-banner p {
+        color: #cbd5f5;
+        max-width: 650px;
+        line-height: 1.8;
+    }
+
+    .instructor-banner .btn {
+        transition: transform .25s var(--ease-out), box-shadow .25s var(--ease-out);
+    }
+
+        .instructor-banner .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, .35);
+        }
+
+.instructor-badge {
+    display: inline-block;
+    background: #facc15;
+    color: #312e81;
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.banner-icon {
+    font-size: 150px;
+    color: rgba(255, 255, 255, .22);
+    display: inline-block;
+    animation: floatY 6s ease-in-out infinite;
+}
+
+/* ==========================================================
+   Testimonials
+   ========================================================== */
+
+.testimonial-card {
+    height: 100%;
+    padding: 30px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--card-shadow);
+    transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out), border-color .35s ease;
+    will-change: transform;
+}
+
+    .testimonial-card:hover {
+        transform: translateY(-8px);
+        border-color: rgba(79, 70, 229, .35);
+        box-shadow: 0 22px 45px rgba(30, 35, 80, .16);
+    }
+
+.testimonial-quote {
+    font-size: 35px;
+    color: var(--primary);
+    display: inline-block;
+    transition: transform .4s var(--ease-out);
+}
+
+.testimonial-card:hover .testimonial-quote {
+    transform: scale(1.2) rotate(-6deg);
+}
+
+.testimonial-card > p {
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin: 15px 0 25px;
+}
+
+.testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+    .testimonial-author img {
+        width: 48px;
+        height: 48px;
+        object-fit: cover;
+        border-radius: 50%;
+        border: 2px solid transparent;
+        transition: border-color .3s ease, transform .3s var(--ease-out);
+    }
+
+.testimonial-card:hover .testimonial-author img {
+    border-color: var(--primary);
+    transform: scale(1.08);
+}
+
+.testimonial-author h6 {
+    font-size: 14px;
+    font-weight: 700;
+    margin: 0 0 4px;
+}
+
+.testimonial-author span {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* ==========================================================
+   Animations
+   ========================================================== */
+
+@keyframes floatY {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-10px);
+    }
+}
+
+/* تنفس: بتكبر وتصغر بهدوء */
+@keyframes breathe {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 10px 35px rgba(30, 35, 80, .13);
+    }
+
+    50% {
+        transform: scale(1.07);
+        box-shadow: 0 18px 45px rgba(79, 70, 229, .28);
+    }
+}
+
+@keyframes riseIn {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* دخول الكروت واحد ورا التاني
+   (backwards عشان الـ hover يفضل شغال بعد ما الحركة تخلص) */
+.category-card,
+.testimonial-card,
+.course-card {
+    animation: riseIn .6s var(--ease-out) backwards;
+}
+
+.row > [class*="col-"]:nth-child(1) > * {
+    animation-delay: .04s;
+}
+
+.row > [class*="col-"]:nth-child(2) > * {
+    animation-delay: .10s;
+}
+
+.row > [class*="col-"]:nth-child(3) > * {
+    animation-delay: .16s;
+}
+
+.row > [class*="col-"]:nth-child(4) > * {
+    animation-delay: .22s;
+}
+
+.row > [class*="col-"]:nth-child(5) > * {
+    animation-delay: .28s;
+}
+
+.row > [class*="col-"]:nth-child(6) > * {
+    animation-delay: .34s;
+}
+
+.row > [class*="col-"]:nth-child(7) > * {
+    animation-delay: .40s;
+}
+
+.row > [class*="col-"]:nth-child(8) > * {
+    animation-delay: .46s;
+}
+
+/* لمن اليوزر عامل Reduce Motion في الجهاز */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* ==========================================================
+   Responsive
+   ========================================================== */
+
+@media (max-width: 991px) {
+    .hero-section {
+        padding: 60px 0;
+    }
+
+    .hero-img-container {
+        margin-top: 20px;
+    }
+
+    .hero-main-img {
+        height: 350px;
+    }
+
+    .hero-card-1 {
+        right: 0;
+        left: auto;
+    }
+
+    .hero-card-2 {
+        left: 0;
+        right: auto;
+    }
+
+    .section-head {
+        align-items: flex-start;
+    }
+
+    .instructor-banner {
+        padding: 40px;
+    }
+}
+
+@media (max-width: 576px) {
+    .home-section {
+        padding: 55px 0;
+    }
+
+    .section-head {
+        flex-direction: column;
+    }
+
+    .hero-search-box {
+        flex-wrap: wrap;
+    }
+
+    .hero-search-input {
+        flex: 1;
+    }
+
+    .hero-search-box .btn {
+        width: 100%;
+    }
+
+    .hero-main-img {
+        height: 280px;
+    }
+
+    .hero-floating-card {
+        padding: 10px;
+    }
+
+    .hero-card-1 {
+        right: -5px;
+        left: auto;
+    }
+
+    .hero-card-2 {
+        left: -5px;
+        right: auto;
+    }
+
+    .instructor-banner {
+        padding: 30px 22px;
+    }
+}
+
+
+
+
+
+/* Categories */
+.surface,
+.bg-blue {
+    background: linear-gradient(135deg, #F8FAFC 0%, #F1F3F7 100%);
+}
+
+/* Bestselling Courses */
+.home-section:nth-of-type(2) {
+    background: linear-gradient(135deg, #F4F6F9 0%, #FAFBFC 100%);
+}
+
+/* Free Courses */
+.home-section:nth-of-type(3) {
+    background: linear-gradient(135deg, #FAFBFC 0%, #F1F3F7 100%);
+}
+
+/* Instructor Banner Section */
+.home-section:nth-of-type(4) {
+    background: linear-gradient(135deg, #F1F3F7 0%, #F8FAFC 100%);
+}
+
+/* Testimonials */
+.home-section:nth-of-type(5) {
+    background: linear-gradient(135deg, #F8FAFC 0%, #F1F3F7 100%);
+}

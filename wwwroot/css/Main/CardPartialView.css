@@ -1,0 +1,248 @@
+﻿.course-card {
+    background: var(--ed-bg-card);
+    border: 1px solid var(--ed-border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-width: 100%;
+    position: relative;
+    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease;
+    box-shadow: var(--ed-shadow-card);
+}
+
+    .course-card::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: var(--ed-gradient-primary);
+        opacity: 0;
+        transition: opacity 0.28s ease;
+        z-index: 5;
+    }
+
+    .course-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--ed-shadow-hover);
+        border-color: rgba(37, 99, 235, 0.5);
+        background: var(--ed-bg-card-hover);
+    }
+
+        .course-card:hover::before {
+            opacity: 1;
+        }
+
+/* Image Wrap */
+.course-card-img-wrap {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    width: 100%;
+    overflow: hidden;
+    background-color: var(--ed-bg-surface);
+}
+
+.course-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.course-card:hover .course-card-img {
+    transform: scale(1.05);
+}
+
+/* Wishlist Button */
+.btn-card-wishlist {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(15, 23, 42, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #cbd5e1;
+    font-size: 1rem;
+    cursor: pointer;
+    z-index: 3;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+
+    .btn-card-wishlist:hover {
+        background: #ffffff;
+        color: #ef4444;
+        transform: scale(1.1);
+        box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
+    }
+
+    .btn-card-wishlist.active {
+        color: #ef4444;
+        background: #ffffff;
+    }
+
+/* Card Body */
+.course-card-body {
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+
+.course-card-category {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: #38bdf8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+    .course-card-category::before {
+        content: "";
+        display: inline-block;
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: #06b6d4;
+        box-shadow: 0 0 6px #06b6d4;
+    }
+
+.course-card-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.25rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--ed-text-main);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+    .course-card-title:hover {
+        color: #38bdf8;
+    }
+
+.course-card-instructor {
+    font-size: 0.78rem;
+    color: var(--ed-text-muted);
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+}
+
+/* Ratings */
+.rating-stars {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-bottom: 0.4rem;
+}
+
+.rating-score {
+    font-weight: 800;
+    color: #f59e0b;
+    font-size: 0.85rem;
+}
+
+.stars-icons {
+    color: #f59e0b;
+    font-size: 0.74rem;
+    display: flex;
+    gap: 2px;
+}
+
+.rating-count {
+    font-size: 0.74rem;
+    color: var(--ed-text-muted);
+}
+
+/* Meta */
+.course-card-meta {
+    font-size: 0.74rem;
+    color: var(--ed-text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.6rem;
+}
+
+    .course-card-meta span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
+/* Footer & Price */
+.course-card-footer {
+    margin-top: auto;
+    padding-top: 0.65rem;
+    border-top: 1px solid var(--ed-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.course-price-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+}
+
+.course-current-price {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--ed-text-main);
+}
+
+.course-free-tag {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #10b981;
+    text-shadow: 0 0 8px rgba(16, 185, 129, 0.3);
+}
+
+.course-old-price {
+    color: #999;
+    font-size: 13px;
+    margin-right: 8px;
+}
+
+    .course-old-price del {
+        text-decoration: line-through;
+    }
+
+/* Add Button */
+.btn-card-add {
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 50rem;
+    background: rgba(37, 99, 235, 0.12);
+    border: 1.5px solid rgba(37, 99, 235, 0.4);
+    color: #38bdf8;
+    transition: all 0.25s ease;
+}
+
+    .btn-card-add:hover {
+        background: var(--ed-gradient-primary);
+        border-color: transparent;
+        color: #ffffff;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
+        transform: translateY(-2px);
+    }

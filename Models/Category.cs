@@ -7,8 +7,7 @@
 
         public string Name { get; set; }
 
-
-        //Navigation Property
+        public string? Icon { get; set; }
 
         public List<Course> Courses { get; set; }
 

@@ -1,25 +1,33 @@
-using EduHub.Models;
-using Microsoft.AspNetCore.Mvc;
-using System.Diagnostics;
 
 namespace EduHub.Controllers
 {
     public class HomeController : Controller
     {
+        CoursesBL _coursesBL;
+
+        public HomeController(CoursesBL coursesBL)
+        {
+            _coursesBL = coursesBL;
+        }
+
+
         public IActionResult Index()
         {
-            return View();
+            HomeViewModel homeViewModel = new HomeViewModel();
+            homeViewModel.Categories = _coursesBL.AllCategories();
+            homeViewModel.FreeCourses = _coursesBL.GetFreeCourses();
+            homeViewModel.BestsellingCourses = _coursesBL.GetBestsellingCourses();
+            return View(homeViewModel);
         }
 
-        public IActionResult Privacy()
-        {
-            return View();
-        }
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
+
+
+
+
+
+
+
+
     }
 }

@@ -4,7 +4,9 @@ namespace EduHub.ApplicationDBContext
     public class EduHubDbContext : IdentityDbContext<ApplicationUser>
     {
         public DbSet<Course> Courses { get; set; }
+        public DbSet<Category> Category { get; set; }
 
+        public DbSet<StudentProfile> StudentProfile { get; set; }
         public EduHubDbContext(
             DbContextOptions<EduHubDbContext> options)
             : base(options)
@@ -43,6 +45,16 @@ namespace EduHub.ApplicationDBContext
             .WithMany(s => s.CourseReviews)
             .HasForeignKey(r => r.StudentId)
             .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<Course>()
+                        .HasIndex(c => c.Title);
+
+
+            modelBuilder.Entity<Course>()
+                      .HasIndex(c =>c.CategoryId);
+
+
+
         }
 
 

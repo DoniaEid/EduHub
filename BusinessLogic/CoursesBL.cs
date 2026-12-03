@@ -1,0 +1,164 @@
+﻿
+namespace EduHub.BusinessLogic
+{
+    public class CoursesBL
+    {
+        private readonly EduHubDbContext _context;
+
+        public CoursesBL(EduHubDbContext context)
+        {
+            _context = context;
+        }
+
+        private IQueryable<CoursesCardViewModel> GetCoursesCards(
+            IQueryable<Course> courses)
+        {
+            return courses.Select(c => new CoursesCardViewModel
+            {
+                Category = c.Category.Name,
+                Title = c.Title,
+                NameInstructor = c.Instructor.User.FullName,
+
+                AverageRate = c.CourseReviews.Any()
+                    ? c.CourseReviews.Average(x => x.Rating)
+                    : 0,
+
+                NumberOfStudents = c.CourseEnrollments.Count(),
+
+                NumberOfHours = c.NumberOfHours,
+                Level = c.Level,
+                originalPrice = c.BasePrice,
+                discountedPrice = c.DiscountPrice,
+                Isfree = c.IsFree,
+                ImageUrl = c.ImageUrl
+            });
+        }
+
+        // Get All Categories
+        public Dictionary<Category, int> AllCategories()
+        {
+            return _context.Category
+                .AsNoTracking()
+                .Select(c => new
+                {
+                    Category = c,
+                    Count = c.Courses.Count()
+                })
+                .ToDictionary(x => x.Category, x => x.Count);
+        }
+
+        // Get All Levels
+        public List<string> AllLevels()
+        {
+            return _context.Courses
+                .AsNoTracking()
+                .Select(c => c.Level)
+                .Distinct()
+                .ToList();
+        }
+
+        // Filter Courses
+        public List<CoursesCardViewModel> FilterCourses(
+            CourseFilterViewModel Filters)
+        {
+            IQueryable<Course> Courses =
+                _context.Courses.AsNoTracking();
+
+            if (!string.IsNullOrEmpty(Filters.Category))
+            {
+                Courses = Courses.Where(c =>
+                    c.Category.Name == Filters.Category);
+            }
+
+            if (!string.IsNullOrEmpty(Filters.Price))
+            {
+                if (Filters.Price == "Free")
+                    Courses = Courses.Where(c => c.IsFree);
+
+                else if (Filters.Price == "Paid")
+                    Courses = Courses.Where(c => !c.IsFree);
+            }
+
+            if (!string.IsNullOrEmpty(Filters.Level))
+            {
+                Courses = Courses.Where(c =>
+                    c.Level == Filters.Level);
+            }
+
+            if (Filters.Rating > 0)
+            {
+                Courses = Courses.Where(c =>
+                    c.CourseReviews.Any() &&
+                    c.CourseReviews.Average(r => r.Rating) >= Filters.Rating);
+            }
+
+            if (!string.IsNullOrEmpty(Filters.Title))
+            {
+                Courses = Courses.Where(c =>
+                    c.Title.Contains(Filters.Title));
+            }
+
+            return GetCoursesCards(Courses).ToList();
+        }
+
+        // Sort Courses
+        public List<CoursesCardViewModel> SortCourses(
+            List<CoursesCardViewModel> displayedCourses,
+            string sortType)
+        {
+            displayedCourses ??= new List<CoursesCardViewModel>();
+
+            if (sortType == "price-asc")
+            {
+                return displayedCourses
+                    .OrderBy(c => c.Isfree ? 0 :
+                        (c.discountedPrice > 0 &&
+                         c.discountedPrice < c.originalPrice
+                            ? c.discountedPrice
+                            : c.originalPrice))
+                    .ToList();
+            }
+
+            else if (sortType == "price-desc")
+            {
+                return displayedCourses
+                    .OrderByDescending(c => c.Isfree ? 0 :
+                        (c.discountedPrice > 0 &&
+                         c.discountedPrice < c.originalPrice
+                            ? c.discountedPrice
+                            : c.originalPrice))
+                    .ToList();
+            }
+
+            else if (sortType == "rating")
+            {
+                return displayedCourses
+                    .OrderByDescending(c => c.AverageRate)
+                    .ToList();
+            }
+
+            return displayedCourses;
+        }
+
+        // Get Free Courses
+        public List<CoursesCardViewModel> GetFreeCourses()
+        {
+            return GetCoursesCards(
+                _context.Courses
+                    .AsNoTracking()
+                    .Where(c => c.IsFree)
+            ).ToList();
+        }
+
+        // Get Bestselling Courses
+        public List<CoursesCardViewModel> GetBestsellingCourses()
+        {
+            return GetCoursesCards(
+                _context.Courses
+                    .AsNoTracking()
+                    .OrderByDescending(c => c.CourseEnrollments.Count())
+                    .Take(6)
+            ).ToList();
+        }
+    }
+}

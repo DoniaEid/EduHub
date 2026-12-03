@@ -1,5 +1,3 @@
-using EduHub.ApplicationDBContext;
-using Microsoft.EntityFrameworkCore;
 
 namespace EduHub
 {
@@ -12,28 +10,32 @@ namespace EduHub
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
-            //DbContext
+            // DbContext
             builder.Services.AddDbContext<EduHubDbContext>(options =>
             {
-                options.UseSqlServer(builder.Configuration.GetConnectionString("DBConnection"));
+                options.UseSqlServer(
+                    builder.Configuration.GetConnectionString("DBConnection"));
             });
 
-
-
+            // Identity
             builder.Services
-                   .AddIdentity<ApplicationUser, IdentityRole>()
-                   .AddEntityFrameworkStores<EduHubDbContext>();
-                 
+                .AddIdentity<ApplicationUser, IdentityRole>()
+                .AddEntityFrameworkStores<EduHubDbContext>();
+          
+            // Cache
+            builder.Services.AddDistributedMemoryCache();
 
+            // Business Logic
+            builder.Services.AddScoped<CoursesBL>();
+            builder.Services.AddScoped<AccountBL>();
 
-
-
-
-
-
-
-
-
+            // Session
+            builder.Services.AddSession(options =>
+            {
+                options.IdleTimeout = TimeSpan.FromMinutes(2);
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+            });
 
             var app = builder.Build();
 
@@ -41,16 +43,21 @@ namespace EduHub
             if (!app.Environment.IsDevelopment())
             {
                 app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
                 app.UseHsts();
             }
 
             app.UseHttpsRedirection();
+
             app.UseRouting();
 
+            app.UseSession();
+
+            // Authentication & Authorization
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();
+
             app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}")

@@ -1,0 +1,568 @@
+﻿
+@{
+    ViewData["Title"] = "Courses";
+}
+
+@model CourseViewModel
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/Main/Course.css" />
+    <link rel="stylesheet" href="~/css/Main/CardPartialView.css" />
+}
+
+<main class="py-4">
+    <div class="container-fluid px-lg-5">
+        <div class="row g-4">
+
+            <aside class="col-lg-3 col-md-4">
+                <div class="filter-sidebar sticky-top" style="top: 85px; z-index: 10;">
+
+                    <div class="d-flex align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                        <span class="fw-bold fs-6">
+                            <i class="bi bi-sliders me-1"></i> Filters
+                        </span>
+
+                        <button class="btn btn-sm btn-link text-decoration-none text-danger p-0"
+                                id="resetFiltersBtn"
+                                type="button">
+                            Clear All
+                        </button>
+                    </div>
+
+                    <div class="filter-group mb-3 pb-3 border-bottom">
+
+                        <label class="filter-group-title fw-bold small mb-2 d-block text-muted"
+                               for="catalogSearchInput">
+                            Keyword Search
+                        </label>
+
+                        <div class="input-group">
+                            <input type="text"
+                                   id="catalogSearchInput"
+                                   class="form-control form-control-sm"
+                                   placeholder="Filter by title..."
+                                   value="@ViewBag.TitleCourse"
+                                   oninput="ApplyFilters()">
+
+                            <button class="btn btn-outline-secondary btn-sm"
+                                    id="catalogSearchBtn"
+                                    type="button"
+                                    onclick="ApplyFilters()">
+                                <i class="bi bi-search"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Category -->
+                    <div class="filter-group mb-3 pb-3 border-bottom">
+
+                        <div class="filter-group-title fw-bold small mb-2 text-muted">
+                            Category
+                        </div>
+
+                        <div id="categoryFilterList">
+
+                            <div class="form-check">
+                                <input class="form-check-input filter-category"
+                                       type="radio"
+                                       name="categoryRadio"
+                                       value=""
+                                       id="catAll"
+                                       checked
+                                       onchange="ApplyFilters()">
+
+                                <label class="form-check-label" for="catAll">
+                                    All Categories
+                                </label>
+                            </div>
+
+                            @foreach (var category in Model.Categories)
+                            {
+                                var radioId = $"cat{category.Id}";
+
+                                <div class="form-check">
+                                    <input class="form-check-input filter-category"
+                                           type="radio"
+                                           name="categoryRadio"
+                                           value="@category.Name"
+                                           id="@radioId"
+                                           onchange="ApplyFilters()">
+
+                                    <label class="form-check-label"
+                                           for="@radioId"
+                                           style="cursor: pointer;">
+                                        @category.Name
+                                    </label>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Price -->
+                    <div class="filter-group mb-3 pb-3 border-bottom">
+
+                        <div class="filter-group-title fw-bold small mb-2 text-muted">
+                            Price
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input filter-price"
+                                   type="radio"
+                                   name="priceRadio"
+                                   value=""
+                                   id="priceAll"
+                                   checked
+                                   onchange="ApplyFilters()">
+
+                            <label class="form-check-label" for="priceAll">
+                                All Prices
+                            </label>
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input filter-price"
+                                   type="radio"
+                                   name="priceRadio"
+                                   value="Paid"
+                                   id="pricePaid"
+                                   onchange="ApplyFilters()">
+
+                            <label class="form-check-label" for="pricePaid">
+                                Paid Only
+                            </label>
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input filter-price"
+                                   type="radio"
+                                   name="priceRadio"
+                                   value="Free"
+                                   id="priceFree"
+                                   onchange="ApplyFilters()">
+
+                            <label class="form-check-label" for="priceFree">
+                                Free Only
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Level -->
+                    <div class="filter-group mb-3 pb-3 border-bottom">
+
+                        <div class="filter-group-title fw-bold small mb-2 text-muted">
+                            Difficulty Level
+                        </div>
+
+                        @foreach (var level in Model.Levels)
+                        {
+                            <div class="form-check">
+                                <input class="form-check-input filter-level"
+                                       type="radio"
+                                       name="levelRadio"
+                                       value="@level"
+                                       id="lvl_@level"
+                                       onchange="ApplyFilters()">
+
+                                <label class="form-check-label" for="lvl_@level">
+                                    @level
+                                </label>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Rating -->
+                    <div class="filter-group">
+
+                        <div class="filter-group-title fw-bold small mb-2 text-muted">
+                            Minimum Rating
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input filter-rating"
+                                   type="radio"
+                                   name="ratingRadio"
+                                   value="4.5"
+                                   id="rate45"
+                                   onchange="ApplyFilters()">
+
+                            <label class="form-check-label d-flex align-items-center gap-1"
+                                   for="rate45">
+                                <span class="text-warning">
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-half"></i>
+                                </span>
+                                <span>4.5 &amp; up</span>
+                            </label>
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input filter-rating"
+                                   type="radio"
+                                   name="ratingRadio"
+                                   value="4.0"
+                                   id="rate40"
+                                   onchange="ApplyFilters()">
+
+                            <label class="form-check-label d-flex align-items-center gap-1"
+                                   for="rate40">
+                                <span class="text-warning">
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star-fill"></i>
+                                    <i class="bi bi-star"></i>
+                                </span>
+                                <span>4.0 &amp; up</span>
+                            </label>
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input filter-rating"
+                                   type="radio"
+                                   name="ratingRadio"
+                                   value="0"
+                                   id="rateAll"
+                                   checked
+                                   onchange="ApplyFilters()">
+
+                            <label class="form-check-label" for="rateAll">
+                                Any Rating
+                            </label>
+                        </div>
+                    </div>
+
+                </div>
+            </aside>
+
+            <!-- Courses Section -->
+            <section class="col-lg-9 col-md-8">
+
+                <!-- Sort Bar -->
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 p-3 rounded-3 border"
+                     style="background: var(--ed-bg-card);">
+
+                    <!-- Active Filters -->
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+
+                        <span class="small text-muted">
+                            Active Filters:
+                        </span>
+
+                        <div id="activeFilterTags"
+                             class="d-flex flex-wrap gap-1">
+
+                            <span class="active-filter-badge-all">
+                                All Courses
+                            </span>
+
+                        </div>
+                    </div>
+
+                    <!-- Sort -->
+                    <div class="d-flex align-items-center gap-2 ms-auto">
+
+                        <span class="text-muted small me-2">
+                            Showing
+                            <span id="resultsCount" class="fw-bold">0</span>
+                            courses
+                        </span>
+
+                        <label for="sortSelector"
+                               class="small text-muted fw-semibold mb-0 text-nowrap">
+                            Sort By:
+                        </label>
+
+                        <select id="sortSelector"
+                                class="form-select form-select-sm"
+                                style="width: auto;"
+                                onchange="SortCourses()">
+
+                            <option value="all">All Courses</option>
+                            <option value="rating">Highest Rated</option>
+                            <option value="price-asc">Price: Low to High</option>
+                            <option value="price-desc">Price: High to Low</option>
+
+                        </select>
+                    </div>
+                </div>
+
+                <div id="coursesContainer"></div>
+
+                <!-- Empty State -->
+                <div id="noCoursesFound" class="text-center py-5 d-none">
+
+                    <div class="display-3 text-muted mb-3">
+                        <i class="bi bi-search"></i>
+                    </div>
+
+                    <h4 class="fw-bold">
+                        No courses match your criteria
+                    </h4>
+
+                    <p class="text-muted">
+                        Try adjusting your category, price, or rating filters
+                        to find what you're looking for.
+                    </p>
+
+                    <button class="btn btn-primary"
+                            type="button"
+                            id="resetEmptyFiltersBtn"
+                            onclick="ResetFilters()">
+                        Reset All Filters
+                    </button>
+                </div>
+
+                <!-- Pagination -->
+                <nav aria-label="Courses pagination"
+                     class="mt-4"
+                     id="paginationNav">
+
+                    <ul class="pagination justify-content-center"
+                        id="paginationUl">
+
+                        <li class="page-item disabled">
+                            <a class="page-link" href="#">Previous</a>
+                        </li>
+
+                        <li class="page-item active">
+                            <a class="page-link" href="#">1</a>
+                        </li>
+
+                        <li class="page-item">
+                            <a class="page-link" href="#">2</a>
+                        </li>
+
+                        <li class="page-item">
+                            <a class="page-link" href="#">Next</a>
+                        </li>
+
+                    </ul>
+                </nav>
+
+            </section>
+
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+
+    <script>
+
+        let displayedCourses = [];
+
+        let initialFilters = {
+            category: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.Category ?? "")),
+            price: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                ViewBag.IsFree == true ? "Free" : "")),
+            title: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.TitleCourse ?? ""))
+        };
+
+        $(document).ready(function () {
+
+            if (initialFilters.category !== "") {
+                $(`.filter-category`).filter(function () {
+                    return $(this).val() === initialFilters.category;
+                }).prop("checked", true);
+            }
+
+            if (initialFilters.price !== "") {
+                $(`.filter-price[value="${initialFilters.price}"]`)
+                    .prop("checked", true);
+            }
+
+            $("#catalogSearchInput").val(initialFilters.title);
+
+            ApplyFilters();
+        });
+
+        // Apply Filters
+        function ApplyFilters() {
+
+            let filters = {
+                category: $(".filter-category:checked").val() || "",
+                price: $(".filter-price:checked").val() || "",
+                level: $(".filter-level:checked").val() || "",
+                rating: $(".filter-rating:checked").val() || "0",
+                title: $("#catalogSearchInput").val() || ""
+            };
+
+            UpdateActiveFilters(filters);
+
+            $.ajax({
+                url: '@Url.Action("FilterCourses", "Courses")',
+                type: "GET",
+                data: filters,
+
+                success: function (result) {
+
+                    displayedCourses = result;
+
+                    SortCourses();
+                    UpdateResultsCount();
+                },
+
+                error: function (xhr, status, error) {
+                    console.log("Status:", xhr.status);
+                    console.log("Error:", error);
+                    console.log(xhr.responseText);
+                }
+            });
+        }
+
+        // Sort Courses
+        function SortCourses() {
+
+            let sortType = $("#sortSelector").val() || "all";
+
+            $.ajax({
+                url: '@Url.Action("SortCourses", "Courses")',
+                type: "POST",
+                contentType: "application/json",
+
+                data: JSON.stringify({
+                    displayedCourses: displayedCourses,
+                    sortType: sortType
+                }),
+
+                success: function (result) {
+
+                    $("#coursesContainer").html(result);
+
+                    UpdateResultsCount();
+                },
+
+                error: function (xhr, status, error) {
+                    console.log("Status:", xhr.status);
+                    console.log("Error:", error);
+                    console.log(xhr.responseText);
+                }
+            });
+        }
+
+        // Update Results Count
+        function UpdateResultsCount() {
+
+            let courseCount = $("#coursesContainer")
+                .find(".course-card").length;
+
+            $("#resultsCount").text(courseCount);
+
+            $("#noCoursesFound").toggleClass(
+                "d-none",
+                courseCount > 0
+            );
+        }
+
+        // Update Active Filters
+        function UpdateActiveFilters(filters) {
+
+            let tags = "";
+
+            if (filters.category !== "") {
+                tags += `
+                    <span class="active-filter-badge">
+                        Category: ${escapeHtml(filters.category)}
+                        <button type="button" class="remove-filter"
+                                data-filter="category">&times;</button>
+                    </span>`;
+            }
+
+            if (filters.price !== "") {
+                tags += `
+                    <span class="active-filter-badge">
+                        Price: ${escapeHtml(filters.price)}
+                        <button type="button" class="remove-filter"
+                                data-filter="price">&times;</button>
+                    </span>`;
+            }
+
+            if (filters.level !== "") {
+                tags += `
+                    <span class="active-filter-badge">
+                        Level: ${escapeHtml(filters.level)}
+                        <button type="button" class="remove-filter"
+                                data-filter="level">&times;</button>
+                    </span>`;
+            }
+
+            if (filters.rating !== "0") {
+                tags += `
+                    <span class="active-filter-badge">
+                        Rating: ${escapeHtml(filters.rating)}+
+                        <button type="button" class="remove-filter"
+                                data-filter="rating">&times;</button>
+                    </span>`;
+            }
+
+            if (filters.title !== "") {
+                tags += `
+                    <span class="active-filter-badge">
+                        Search: ${escapeHtml(filters.title)}
+                        <button type="button" class="remove-filter"
+                                data-filter="title">&times;</button>
+                    </span>`;
+            }
+
+            if (tags === "") {
+                tags = `<span class="active-filter-badge-all">All Courses</span>`;
+            }
+
+            $("#activeFilterTags").html(tags);
+        }
+
+        // Escape HTML
+        function escapeHtml(value) {
+            return $("<div>").text(value).html();
+        }
+
+        // Remove Specific Filter
+        $(document).on("click", ".remove-filter", function () {
+
+            let filter = $(this).data("filter");
+
+            if (filter === "category")
+                $("#catAll").prop("checked", true);
+
+            else if (filter === "price")
+                $("#priceAll").prop("checked", true);
+
+            else if (filter === "level")
+                $(".filter-level").prop("checked", false);
+
+            else if (filter === "rating")
+                $("#rateAll").prop("checked", true);
+
+            else if (filter === "title")
+                $("#catalogSearchInput").val("");
+
+            ApplyFilters();
+        });
+
+        // Reset All Filters
+        function ResetFilters() {
+
+            $("#catAll").prop("checked", true);
+            $("#priceAll").prop("checked", true);
+
+            // No All Levels radio exists
+            $(".filter-level").prop("checked", false);
+
+            $("#rateAll").prop("checked", true);
+
+            $("#catalogSearchInput").val("");
+            $("#sortSelector").val("all");
+
+            ApplyFilters();
+        }
+
+        // Reset Button
+        $("#resetFiltersBtn").on("click", function () {
+            ResetFilters();
+        });
+
+    </script>
+}

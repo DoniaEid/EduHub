@@ -1,8 +1,308 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model HomeViewModel
+
+@{
+    ViewData["Title"] = "Home";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@section Styles {
+    <link rel="stylesheet" href="~/css/Main/Index.css" />
+    <link rel="stylesheet" href="~/css/Main/CardPartialView.css" />
+
+}
+
+<main>
+
+    <!-- Hero -->
+    <section class="hero-section">
+        <div class="container-fluid px-lg-5">
+            <div class="row align-items-center g-5">
+
+                <div class="col-lg-6">
+                    <span class="section-badge">
+                        <i class="bi bi-stars"></i> New Generation E-Learning
+                    </span>
+
+                    <h1 class="hero-title">
+                        Unlock Your Potential
+                        <span class="highlight-text">Through Learning</span>
+                    </h1>
+
+                    <p class="hero-lead">
+                        Discover expert-led courses, develop your skills,
+                        and take the next step in your career.
+                    </p>
+
+                    <form asp-controller="Courses"
+                          asp-action="Course"
+                          method="get"
+                          class="hero-search-box">
+
+                        <i class="bi bi-search search-icon"></i>
+
+                        <input type="text"
+                               name="TitleCourse"
+                               class="hero-search-input"
+                               placeholder="Search Python, React, AI..." />
+
+                        <button type="submit" class="btn btn-primary">
+                            Explore Now
+                        </button>
+
+                    </form>
+
+                    <div class="hero-perks">
+                        <span><i class="bi bi-check-circle-fill"></i> 100% Online</span>
+                        <span><i class="bi bi-check-circle-fill"></i> Expert Instructors</span>
+                        <span><i class="bi bi-check-circle-fill"></i> Learn at Your Pace</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="hero-img-container">
+                        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=1000&q=80"
+                             alt="Students learning"
+                             class="hero-main-img">
+
+                        <div class="hero-floating-card hero-card-1">
+                            <i class="bi bi-people-fill"></i>
+                            <div>
+                                <strong>Active Students</strong>
+                                <span>Growing Learning Community</span>
+                            </div>
+                        </div>
+
+                        <div class="hero-floating-card hero-card-2">
+                            <i class="bi bi-patch-check-fill"></i>
+                            <div>
+                                <strong>Expert Instructors</strong>
+                                <span>Quality Learning Experience</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Categories -->
+    <section class="home-section surface">
+        <div class="container-fluid px-lg-5">
+
+            <div class="section-head">
+                <div>
+                    <span class="section-badge">Explore Disciplines</span>
+                    <h2 class="section-title">Top Learning Categories</h2>
+                    <p class="section-subtitle">
+                        Explore different fields and discover your next skill.
+                    </p>
+                </div>
+
+                <a asp-controller="Courses" asp-action="Course"
+                   asp-route-category="All"
+                   class="btn btn-outline-primary">
+                    View All Categories <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="row g-4">
+                @foreach (var cat in Model.Categories)
+                {
+                    <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+                        <a asp-controller="Courses" asp-action="course" asp-route-category="@cat.Key.Name"
+                           class="category-card">
+
+                            <div class="category-icon-box">
+                                <i class="bi @cat.Key.Icon"></i>
+                            </div>
+
+                            <div>
+                                <div class="category-name">@cat.Key.Name</div>
+                                <div class="category-count">@cat.Value courses</div> 
+                            </div>
+
+                        </a>
+                    </div>
+                }
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Bestselling Courses -->
+    <section class="home-section surface">
+        <div class="container-fluid px-lg-5">
+
+            <div class="section-head">
+                <div>
+                    <span class="section-badge">Most Popular</span>
+                    <h2 class="section-title">
+                        Featured & Bestselling Courses
+                    </h2>
+                    <p class="section-subtitle">
+                        Comprehensive curricula with industry projects and code repositories
+                    </p>
+                </div>
+
+                <a asp-controller="Courses" asp-action="Course"
+                   class="btn btn-outline-primary">
+                    Browse All Courses <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <partial name="Cards_PartialView" model="Model.BestsellingCourses" />
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Free Courses -->
+    <section class="home-section">
+        <div class="container-fluid px-lg-5">
+
+            <div class="section-head">
+                <div>
+                    <span class="section-badge badge-green">Zero Cost Learning</span>
+                    <h2 class="section-title">Free Courses</h2>
+                    <p class="section-subtitle">
+                        Start learning today with our free courses.
+                    </p>
+                </div>
+
+                <a asp-controller="Courses"
+                   asp-action="Course"
+                   asp-route-IsFree="true"
+                   class="btn btn-outline-primary">
+
+                    All Free Courses <i class="bi bi-arrow-right"></i>
+
+                </a>
+            </div>
+
+            <div class="row g-4">
+                <partial name="Cards_PartialView" model="Model.FreeCourses" />
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Instructor Banner -->
+    <section class="home-section">
+        <div class="container-fluid px-lg-5">
+
+            <div class="instructor-banner">
+                <div class="row align-items-center g-4">
+
+                    <div class="col-lg-8">
+                        <span class="instructor-badge">
+                            Teach with EduHub
+                        </span>
+
+                        <h2>Become an Instructor & Inspire Others</h2>
+
+                        <p>
+                            Share your knowledge with students worldwide.
+                            Build your teaching career and make an impact.
+                        </p>
+
+                        <a href="#" class="btn btn-light fw-bold px-4 py-2">
+                            <i class="bi bi-rocket-takeoff-fill"></i>
+                            Start Teaching Today
+                        </a>
+                    </div>
+
+                    <div class="col-lg-4 text-center d-none d-lg-block">
+                        <i class="bi bi-mortarboard-fill banner-icon"></i>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+
+    <!-- Testimonials -->
+    <section class="home-section surface">
+        <div class="container-fluid px-lg-5">
+
+            <div class="text-center mb-5">
+                <span class="section-badge">Success Stories</span>
+                <h2 class="section-title">What Our Students Say</h2>
+                <p class="section-subtitle">
+                    Discover how learning can change your career.
+                </p>
+            </div>
+
+            <div class="row g-4">
+
+                <div class="col-12 col-md-4">
+                    <div class="testimonial-card">
+                        <i class="bi bi-quote testimonial-quote"></i>
+                        <p>
+                            EduHub helped me improve my programming skills
+                            and prepare for my first developer job.
+                        </p>
+                        <div class="testimonial-author">
+                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100"
+                                 alt="Student">
+                            <div>
+                                <h6>Jessica Turner</h6>
+                                <span>Frontend Developer</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="testimonial-card">
+                        <i class="bi bi-quote testimonial-quote"></i>
+                        <p>
+                            The courses are practical and easy to follow.
+                            I learned skills that I use in my work every day.
+                        </p>
+                        <div class="testimonial-author">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100"
+                                 alt="Student">
+                            <div>
+                                <h6>David Chen</h6>
+                                <span>Data Scientist</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12 col-md-4">
+                    <div class="testimonial-card">
+                        <i class="bi bi-quote testimonial-quote"></i>
+                        <p>
+                            I enjoyed learning at my own pace and building
+                            projects that improved my experience.
+                        </p>
+                        <div class="testimonial-author">
+                            <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=100"
+                                 alt="Student">
+                            <div>
+                                <h6>Amara Okafor</h6>
+                                <span>Cloud Architect</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+</main>
+
+@section Scripts {
+    <script>
+      
+    </script>
+}

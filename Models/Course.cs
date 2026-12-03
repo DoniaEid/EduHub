@@ -20,13 +20,16 @@
 
         public decimal? DiscountPrice { get; set; }
 
+        public decimal NumberOfHours { get; set; }
+
+
         public bool IsFree{ get; set; }
 
         public int CategoryId { get; set; }
 
         public int InstructorId { get; set; }
 
-
+        
         public Category Category { get; set; }
         public List<LearningOutcome> LearningOutcome { get; set; }
 
@@ -37,7 +40,11 @@
         public List<Section> Sections { get; set; }
 
         public List<FavouriteCourse> FavouriteCourses { get; set; }
+
         public List<ReviewCourse> CourseReviews { get; set; }
+
+
+
     }
 
 }
