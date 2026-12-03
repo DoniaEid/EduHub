@@ -1,6 +1,7 @@
 using EduHub.ApplicationDBContext;
 using Microsoft.EntityFrameworkCore;
 
+
 namespace EduHub
 {
     public class Program
@@ -9,6 +10,8 @@ namespace EduHub
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            builder.Services.AddSession();
+            builder.Services.AddHttpContextAccessor();
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
@@ -47,7 +50,7 @@ namespace EduHub
 
             app.UseHttpsRedirection();
             app.UseRouting();
-
+            app.UseSession();
             app.UseAuthorization();
 
             app.MapStaticAssets();
