@@ -9,6 +9,7 @@ namespace EduHub
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+            builder.Services.AddHttpContextAccessor();
 
             // DbContext
             builder.Services.AddDbContext<EduHubDbContext>(options =>
@@ -36,7 +37,7 @@ namespace EduHub
             // Session
             builder.Services.AddSession(options =>
             {
-                options.IdleTimeout = TimeSpan.FromMinutes(2);
+                options.IdleTimeout = TimeSpan.FromMinutes(30);
                 options.Cookie.HttpOnly = true;
                 options.Cookie.IsEssential = true;
             });
