@@ -38,48 +38,49 @@ namespace EduHub.Controllers
                 if (result.Succeeded)
                 {
 
-                    int Studentid=await accountBL.AddStudentAsync(applicationUser.Id);
-                    return RedirectToAction("Login", "Account");
+                    int Studentid = await accountBL.AddStudentAsync(applicationUser.Id);
+                    LoginViewModel loginViewModel = new LoginViewModel
+                    {
+                        Email = model.Email,
+                        Password = model.Password
+                    };
+
+                    return View("Login", loginViewModel);
                 }
                 else
                 {
                     foreach (var error in result.Errors)
                     {
-                        if (error.Code.StartsWith("Password"))
-                        {
-                            ModelState.AddModelError("Password", error.Description);
-                        }
-                        else if (error.Code.StartsWith("Duplicate"))
-                        {
-                            ModelState.AddModelError("Email", error.Description);
-                        }
-                        else if (error.Code.StartsWith("Invalid"))
-                        {
-                            ModelState.AddModelError("Email", error.Description);
-                        }
-                        else
-                        {
-                            ModelState.AddModelError(string.Empty, error.Description);
-                        }
+                        ModelState.AddModelError("", error.Description);
+
                     }
                 }
-
-            }
+             }
+             
             return View(model);
         }
 
-            [HttpPost]
-            public async Task<IActionResult> Login(LoginViewModel model)
-            {
-                bool result = await accountBL.SignInUser(model);
-                if (result)
-                {
-                   return RedirectToAction("Index", "Home");
-                }
-                 return View(model);
-            }
-           
-            public async Task<IActionResult> Logout()
+        [HttpPost]
+        public async Task<IActionResult> Login(LoginViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            var result = await accountBL.SignInUser(model);
+
+            if (result == "Success")
+                return RedirectToAction("Index", "Home");
+
+            if (result == "NotFound")
+                ModelState.AddModelError("", "User does not exist.");
+
+            else if (result == "InvalidPassword")
+                ModelState.AddModelError("", "Incorrect password.");
+
+            return View(model);
+        }
+
+        public async Task<IActionResult> Logout()
             {
                 await accountBL.SignOut();
                 return RedirectToAction("Index", "Home");

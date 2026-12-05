@@ -18,10 +18,14 @@ namespace EduHub
             });
 
             // Identity
+            
             builder.Services
-                .AddIdentity<ApplicationUser, IdentityRole>()
+                .AddIdentity<ApplicationUser, IdentityRole>(options =>
+                {
+                    options.User.RequireUniqueEmail = true;
+                })
                 .AddEntityFrameworkStores<EduHubDbContext>();
-          
+
             // Cache
             builder.Services.AddDistributedMemoryCache();
 

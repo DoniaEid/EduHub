@@ -1,82 +1,165 @@
 ﻿@model RegisterViewModel
+
 @{
     Layout = "Account_Layout";
     ViewData["Title"] = "Create Account";
 }
 
 <main class="auth-card">
+
     <section class="visual register-bg">
         <div>
-            <div class="brand-row"><span class="brand-badge"><i class="fa-solid fa-graduation-cap"></i></span> EduHub Learning</div>
-            <p class="lead">Join a global network of ambitious developers and technology leaders.</p>
+            <div class="brand-row">
+                <span class="brand-badge">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </span>
+                EduHub Learning
+            </div>
+
+            <p class="lead">
+                Join a global network of ambitious developers and technology leaders.
+            </p>
         </div>
+
         <div class="visual-bottom">
             <div class="info-card">
-                <span class="info-icon cyan"><i class="fa-solid fa-award"></i></span>
-                <div><h3>Verified Career Certificates</h3><p>Earn recognized credentials upon course completion</p></div>
+                <span class="info-icon cyan">
+                    <i class="fa-solid fa-award"></i>
+                </span>
+
+                <div>
+                    <h3>Verified Career Certificates</h3>
+                    <p>Earn recognized credentials upon course completion</p>
+                </div>
             </div>
-            <p class="quote">"Build Skills... Open Doors" <span class="heart">&#10084;</span></p>
+
+            <p class="quote">
+                "Build Skills... Open Doors"
+                <span class="heart">&#10084;</span>
+            </p>
         </div>
     </section>
 
     <section class="form-side">
+
         <h1>Create Account</h1>
-        <p class="sub">Join EduHub to begin your tech career breakthroughs!</p>
+        <p class="sub">
+            Join EduHub to begin your tech career breakthroughs!
+        </p>
 
-        <form asp-controller="Account" asp-action="Register" method="post" novalidate>
-            <div  class="field-error"></div>
+        <form asp-controller="Account"
+              asp-action="Register"
+              method="post">
 
+            <!-- Full Name -->
             <div>
                 <div class="field">
                     <i class="fa-regular fa-user ico"></i>
-                    <input asp-for="FullName" placeholder="Full Name" autocomplete="name" />
+                    <input asp-for="FullName"
+                           placeholder="Full Name"
+                           autocomplete="name" />
                 </div>
-                <span asp-validation-for="FullName" class="field-error"></span>
+
+                <span asp-validation-for="FullName"
+                      class="field-error"></span>
             </div>
 
+            <!-- Email -->
             <div>
                 <div class="field">
                     <i class="fa-regular fa-envelope ico"></i>
-                    <input asp-for="Email" placeholder="Email Address" autocomplete="email" />
+                    <input asp-for="Email"
+                           placeholder="Email Address"
+                           autocomplete="email" />
                 </div>
-                <span asp-validation-for="Email" class="field-error"></span>
+
+                <span asp-validation-for="Email"
+                      class="field-error"></span>
             </div>
 
+            <!-- Password -->
             <div>
                 <div class="field">
                     <i class="fa-solid fa-lock ico"></i>
-                    <input asp-for="Password" placeholder="Password" autocomplete="new-password" />
-                    <button type="button" class="toggle" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+                    <input asp-for="Password"
+                           placeholder="Password"
+                           autocomplete="new-password" />
+
+                    <button type="button"
+                            class="toggle"
+                            aria-label="Show password">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
                 </div>
-                <span asp-validation-for="Password" class="field-error"></span>
+
+                <span asp-validation-for="Password"
+                      class="field-error"></span>
             </div>
 
+            <!-- Confirm Password -->
             <div>
                 <div class="field">
                     <i class="fa-solid fa-shield-halved ico"></i>
-                    <input asp-for="ConfirmPassword" placeholder="Confirm Password" autocomplete="new-password" />
-                    <button type="button" class="toggle" aria-label="Show password"><i class="fa-regular fa-eye"></i></button>
+                    <input asp-for="ConfirmPassword"
+                           placeholder="Confirm Password"
+                           autocomplete="new-password" />
+
+                    <button type="button"
+                            class="toggle"
+                            aria-label="Show password">
+                        <i class="fa-regular fa-eye"></i>
+                    </button>
                 </div>
-                <span asp-validation-for="ConfirmPassword" class="field-error"></span>
+
+                <span asp-validation-for="ConfirmPassword"
+                      class="field-error"></span>
             </div>
 
+            <!-- Agree To Terms -->
             <div>
                 <label class="check">
-                    <input asp-for="AgreeToTerms" /> I agree to the <a href="#">Terms &amp; Conditions</a>
+                    <input asp-for="AgreeToTerms" />
+                    I agree to the
+                    <a href="#">Terms &amp; Conditions</a>
                 </label>
-                <span asp-validation-for="AgreeToTerms" class="field-error"></span>
-            </div>
 
-            <button type="submit" class="btn-primary">Sign Up <i class="fa-solid fa-arrow-right"></i></button>
+                <span asp-validation-for="AgreeToTerms"
+                      class="field-error"></span>
+            </div>
+            <div asp-validation-summary="ModelOnly" class="register-error"></div>
+
+            <button type="submit" class="btn-primary">
+                Sign Up
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
 
             <div class="divider">OR</div>
 
-            
-            <p class="switch">Already have an account? <a asp-controller="Account" asp-action="Login">Log In</a></p>
+            <p class="switch">
+                Already have an account?
+                <a asp-controller="Account" asp-action="Login">
+                    Log In
+                </a>
+            </p>
+
         </form>
     </section>
+
 </main>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const registerForm = document.querySelector('form');
+        const errorMessage = document.querySelector('.register-error');
+
+        if (registerForm && errorMessage) {
+            registerForm.querySelectorAll('input').forEach(input => {
+                input.addEventListener('input', function () {
+                    errorMessage.style.display = 'none';
+                });
+            });
+        }
+    </script>
 }

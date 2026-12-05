@@ -23,8 +23,7 @@
         <h1>Welcome Back!</h1>
         <p class="sub">Log in to resume your learning curriculum</p>
 
-        <form asp-controller="Account" asp-action="Login" method="post" novalidate>
-            <div asp-validation-summary="ModelOnly" class="field-error"></div>
+        <form asp-controller="Account" asp-action="Login" method="post">
 
             <div>
                 <div class="field">
@@ -46,17 +45,33 @@
             <div class="form-row">
                 <label class="check"><input asp-for="RememberMe" /> Remember me</label>
             </div>
+            <div asp-validation-summary="ModelOnly"
+                 class="login-error">
+            </div>
 
             <button type="submit" class="btn-primary">Log In <i class="fa-solid fa-arrow-right"></i></button>
-
+           
             <div class="divider">OR</div>
 
-            
             <p class="switch">Don't have an account? <a asp-controller="Account" asp-action="Register">Sign Up</a></p>
+
         </form>
     </section>
 </main>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const loginForm = document.querySelector('form');
+        const errorMessage = document.querySelector('.login-error');
+
+        if (loginForm && errorMessage) {
+            loginForm.querySelectorAll('input').forEach(input => {
+                input.addEventListener('input', function () {
+                    errorMessage.style.display = 'none';
+                });
+            });
+        }
+    </script>
 }

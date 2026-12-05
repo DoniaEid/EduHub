@@ -37,12 +37,12 @@
             return result.Entity.Id;
         }
 
-        public async Task<bool> SignInUser(LoginViewModel model)
+        public async Task<string> SignInUser(LoginViewModel model)
         {
             var user = await User.FindByEmailAsync(model.Email);
 
             if (user == null)
-                return false;
+                return "NotFound";
 
             var result = await SignInManager.CheckPasswordSignInAsync(
                 user,
@@ -51,20 +51,20 @@
             );
 
             if (!result.Succeeded)
-                return false;
+                return "InvalidPassword";
 
             var claims = new List<Claim>
-            {
-                new Claim("FullName", user.FullName ?? "")
-            };
+    {
+        new Claim("FullName", user.FullName ?? "")
+    };
 
             await SignInManager.SignInWithClaimsAsync(
                 user,
-                isPersistent: false,
+                isPersistent: model.RememberMe,
                 claims
             );
 
-            return true;
+            return "Success";
         }
         public async Task<bool> SignOut()
         {
