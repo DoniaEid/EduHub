@@ -140,6 +140,49 @@
             }
         </div>
     </div>
+<div class="card mt-4 p-4 shadow-sm bg-light border-0" style="border-radius: 12px;">
+    <h4 class="fw-bold mb-3">Write a Review</h4>
+    
+    @if (User.Identity.IsAuthenticated)
+    {
+        if (ViewBag.IsEnrolled == true)
+        {
+            <p class="text-muted" style="font-size: 14px;">Share your experience with other students.</p>
+            <form asp-action="AddReview" method="post">
+                <input type="hidden" name="CourseId" value="@Model.Id" />
+                <div class="mb-3">
+                    <label class="fw-bold mb-2">Rating</label>
+                    <select name="Rating" class="form-select" required>
+                        <option value="">Choose a rating...</option>
+                        <option value="5">⭐⭐⭐⭐⭐ (Excellent)</option>
+                        <option value="4">⭐⭐⭐⭐ (Good)</option>
+                        <option value="3">⭐⭐⭐ (Average)</option>
+                        <option value="2">⭐⭐ (Poor)</option>
+                        <option value="1">⭐ (Terrible)</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="fw-bold mb-2">Your Review</label>
+                    <textarea name="Comment" class="form-control" rows="4" placeholder="What did you like about this course?" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary fw-bold px-4 py-2">Submit Review</button>
+            </form>
+        }
+        else
+        {
+            <!-- لو مسجل دخول بس مش شاري الكورس -->
+            <div class="alert alert-warning mb-0">
+                <i class="bi bi-info-circle me-2"></i> You must enroll in this course to leave a review.
+            </div>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info mb-0">
+            You must <a asp-controller="Account" asp-action="Login" class="alert-link">log in</a> to write a review.
+        </div>
+    }
+</div>
 
     <div style="flex: 1;">
         <div class="card p-3 shadow-sm sticky-top" style="top: 20px; border-radius: 12px;">
@@ -155,8 +198,8 @@
             <h2 class="mt-4 mb-3">@(Model.IsFree ? "Free" : $"${Model.BasePrice}")</h2>
 
             <button class="btn btn-success w-100 mb-2" style="background-color: #198754; border-radius: 8px;">Go to Learning</button>
-            <a href="/Wishlist/Add/@Model.Id" class="btn btn-outline-dark w-100 mb-2" style="border-radius: 8px;">♡ Add To Wishlist</a>
-            <a href="/Cart/Add/@Model.Id" class="btn btn-outline-dark w-100" style="border-radius: 8px;">🛒 Add to Cart</a>
+            <a href="#" id="btnAddToWishlistDetails" data-id="@Model.Id" class="btn btn-outline-dark w-100 mb-2" style="border-radius: 8px;">♡ Add To Wishlist</a>
+          <button id="btnAddToCartDetails" data-id="@Model.Id" class="btn btn-outline-dark w-100 mt-2" style="border-radius: 8px;">🛒 Add to Cart</button>
 
             <p class="text-center mt-3 text-muted" style="font-size: 12px;">30-Day Money-Back Guarantee</p>
 
@@ -171,3 +214,70 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            
+            var wishlistBtn = document.getElementById('btnAddToWishlistDetails');
+            if (wishlistBtn) {
+                wishlistBtn.addEventListener('click', function (e) {
+                    e.preventDefault(); 
+                    var id = this.getAttribute('data-id');
+                    var btn = this;
+
+                    fetch('/Wishlist/Add/' + id)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                btn.innerHTML = '❤️ Added to Wishlist';
+                                btn.style.color = '#dc3545'; 
+                                btn.style.borderColor = '#dc3545';
+                                
+                                var badges = document.querySelectorAll('.wishlist-count-badge');
+                                badges.forEach(function(badge) {
+                                    badge.innerText = data.count;
+                                    badge.style.display = 'inline-block';
+                                });
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                            alert('please login');
+                        });
+                });
+            }
+
+            var cartBtn = document.getElementById('btnAddToCartDetails');
+            if (cartBtn) {
+                cartBtn.addEventListener('click', function (e) {
+                    e.preventDefault(); 
+                    var id = this.getAttribute('data-id');
+                    var btn = this;
+
+                    fetch('/Cart/Add/' + id)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.success) {
+                                btn.innerHTML = '✅ Added to Cart';
+                                btn.classList.remove('btn-outline-dark');
+                                btn.classList.add('btn-success');
+                                
+                                var badges = document.querySelectorAll('.cart-count-badge');
+                                badges.forEach(function(badge) {
+                                    badge.innerText = data.count;
+                                    badge.style.display = 'inline-block';
+                                });
+                            } else {
+                                alert(data.message); 
+                            }
+                        })
+                        .catch(error => {
+                            console.error('Error:', error);
+                        });
+                });
+            }
+        });
+    </script>
+}
+}

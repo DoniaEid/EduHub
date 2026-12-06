@@ -1,104 +1,58 @@
-﻿using EduHub.ApplicationDBContext;
-using EduHub.Models;
-using EduHub.Models.IdenityUser;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Text.Json;
-using System.Security.Claims;
+﻿using Microsoft.AspNetCore.Authorization;
 
 namespace EduHub.Controllers
 {
     public class WishlistController : Controller
     {
-        private readonly EduHubDbContext _context;
+        private readonly WishlistBL _wishlistBL;
 
-        public WishlistController(EduHubDbContext context)
+        public WishlistController(WishlistBL wishlistBL)
         {
-            _context = context;
+            _wishlistBL = wishlistBL;
         }
 
         public async Task<IActionResult> Add(int id)
         {
-            if (User.Identity.IsAuthenticated)
-            {
-                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                var student = await _context.Set<StudentProfile>().FirstOrDefaultAsync(s => s.UserId == userId);
-
-                if (student != null)
-                {
-                    var exists = await _context.Set<FavouriteCourse>().AnyAsync(f => f.CourseId == id && f.StudentId == student.Id);
-                    if (!exists)
-                    {
-                        _context.Set<FavouriteCourse>().Add(new FavouriteCourse
-                        {
-                            CourseId = id,
-                            StudentId = student.Id,
-                            AddedAt = DateTime.Now
-                        });
-                        await _context.SaveChangesAsync();
-                    }
-                }
-            }
-            else
-            {
-                var wishlist = GetSessionWishlist();
-                if (!wishlist.Contains(id))
-                {
-                    wishlist.Add(id);
-                    SetSessionWishlist(wishlist);
-                }
-            }
-
-            return RedirectToAction("Details", "Course", new { id = id });
+            var newCount = await _wishlistBL.AddToWishlistAsync(id, User);
+            return Json(new { success = true, count = newCount });
         }
 
+        public async Task<IActionResult> Remove(int id)
+        {
+            await _wishlistBL.RemoveFromWishlistAsync(id, User);
+            return RedirectToAction(nameof(Index));
+        }
+
+        [Authorize]
         public async Task<IActionResult> Index()
         {
-            if (!User.Identity.IsAuthenticated)
-            {
-                TempData["Error"] = "You must log in to view your wishlist.";
-                return RedirectToAction("Login", "Account"); 
-            }
-
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var student = await _context.Set<StudentProfile>().FirstOrDefaultAsync(s => s.UserId == userId);
-
-            if (student == null) return BadRequest("Student profile not found.");
-
-            var sessionWishlist = GetSessionWishlist();
-            if (sessionWishlist.Any())
-            {
-                foreach (var courseId in sessionWishlist)
-                {
-                    var exists = await _context.Set<FavouriteCourse>().AnyAsync(f => f.CourseId == courseId && f.StudentId == student.Id);
-                    if (!exists)
-                    {
-                        _context.Set<FavouriteCourse>().Add(new FavouriteCourse { CourseId = courseId, StudentId = student.Id, AddedAt = DateTime.Now });
-                    }
-                }
-                await _context.SaveChangesAsync();
-                HttpContext.Session.Remove("UserWishlist");
-            }
-
-            
-            var courses = await _context.Set<FavouriteCourse>()
-                .Where(f => f.StudentId == student.Id)
-                .Include(f => f.Course).ThenInclude(c => c.Instructor).ThenInclude(i => i.User)
-                .Select(f => f.Course)
-                .ToListAsync();
-
+            var courses = await _wishlistBL.GetWishlistCoursesAsync(User);
             return View(courses);
         }
 
-        private List<int> GetSessionWishlist()
+        public async Task<IActionResult> GetCount()
         {
-            var sessionData = HttpContext.Session.GetString("UserWishlist");
-            return sessionData == null ? new List<int>() : JsonSerializer.Deserialize<List<int>>(sessionData);
+            int count = 0;
+            if (User.Identity.IsAuthenticated)
+            {
+                var ids = await _wishlistBL.GetWishlistIdsAsync(User);
+                count = ids.Count;
+            }
+            else
+            {
+                count = _wishlistBL.GetSessionWishlist().Count;
+            }
+            return Json(count);
         }
 
-        private void SetSessionWishlist(List<int> wishlist)
+        public async Task<IActionResult> GetWishlistIds()
         {
-            HttpContext.Session.SetString("UserWishlist", JsonSerializer.Serialize(wishlist));
+            if (User.Identity.IsAuthenticated)
+            {
+                var ids = await _wishlistBL.GetWishlistIdsAsync(User);
+                return Json(ids);
+            }
+            return Json(_wishlistBL.GetSessionWishlist());
         }
     }
 }

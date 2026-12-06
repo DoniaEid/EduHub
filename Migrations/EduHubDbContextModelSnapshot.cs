@@ -131,7 +131,7 @@ namespace EduHub.Migrations
 
                     b.HasIndex("StudentId");
 
-                    b.ToTable("CourseEnrollment");
+                    b.ToTable("CourseEnrollments");
                 });
 
             modelBuilder.Entity("EduHub.Models.FavouriteCourse", b =>
@@ -157,7 +157,7 @@ namespace EduHub.Migrations
 
                     b.HasIndex("StudentId");
 
-                    b.ToTable("FavouriteCourse");
+                    b.ToTable("FavouriteCourses");
                 });
 
             modelBuilder.Entity("EduHub.Models.IdenityUser.ApplicationUser", b =>
@@ -385,6 +385,63 @@ namespace EduHub.Migrations
                     b.HasIndex("LessonId");
 
                     b.ToTable("LessonProgress");
+                });
+
+            modelBuilder.Entity("EduHub.Models.Order", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("OrderDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PaymentStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StripeSessionId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("StudentId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Orders");
+                });
+
+            modelBuilder.Entity("EduHub.Models.OrderItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Price")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("OrderId");
+
+                    b.ToTable("OrderItems");
                 });
 
             modelBuilder.Entity("EduHub.Models.ReviewCourse", b =>
@@ -700,6 +757,25 @@ namespace EduHub.Migrations
                     b.Navigation("Lesson");
                 });
 
+            modelBuilder.Entity("EduHub.Models.OrderItem", b =>
+                {
+                    b.HasOne("EduHub.Models.Course", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EduHub.Models.Order", "Order")
+                        .WithMany("OrderItems")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("EduHub.Models.ReviewCourse", b =>
                 {
                     b.HasOne("EduHub.Models.Course", "Course")
@@ -828,6 +904,11 @@ namespace EduHub.Migrations
             modelBuilder.Entity("EduHub.Models.Lesson", b =>
                 {
                     b.Navigation("LessonProgresses");
+                });
+
+            modelBuilder.Entity("EduHub.Models.Order", b =>
+                {
+                    b.Navigation("OrderItems");
                 });
 
             modelBuilder.Entity("EduHub.Models.Section", b =>

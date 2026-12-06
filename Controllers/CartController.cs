@@ -1,114 +1,102 @@
-﻿using EduHub.ApplicationDBContext;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Text.Json;
-using EduHub.Models.IdenityUser;
-using System.Security.Claims;
+﻿using Stripe.Checkout;
+
 namespace EduHub.Controllers
 {
     public class CartController : Controller
     {
-        private readonly EduHubDbContext _context;
+        private readonly CartBL _cartBL;
 
-        public CartController(EduHubDbContext context)
+        public CartController(CartBL cartBL)
         {
-            _context = context;
+            _cartBL = cartBL;
         }
 
-        public IActionResult Add(int id)
+        public async Task<IActionResult> Add(int id)
         {
-            var cart = GetSessionCart();
-            if (!cart.Contains(id))
-            {
-                cart.Add(id);
-                SetSessionCart(cart);
-            }
-            return RedirectToAction("Index");
+            var result = await _cartBL.AddToCartAsync(id, User);
+            return Json(new { success = result.success, message = result.message, count = result.count });
         }
 
         public IActionResult Remove(int id)
         {
-            var cart = GetSessionCart();
-            if (cart.Contains(id))
-            {
-                cart.Remove(id);
-                SetSessionCart(cart);
-            }
+            _cartBL.RemoveFromCart(id);
             return RedirectToAction("Index");
         }
 
         public async Task<IActionResult> Index()
         {
-            var cartIds = GetSessionCart();
-
-            if (!cartIds.Any())
-            {
-                return View(new List<EduHub.Models.Course>());
-            }
-
-            var coursesInCart = await _context.Courses
-                .Where(c => cartIds.Contains(c.Id))
-                .ToListAsync();
-
-            return View(coursesInCart);
+            var courses = await _cartBL.GetCartCoursesAsync();
+            return View(courses);
         }
 
-        private List<int> GetSessionCart()
-        {
-            var sessionData = HttpContext.Session.GetString("UserCart");
-            return sessionData == null ? new List<int>() : JsonSerializer.Deserialize<List<int>>(sessionData);
-        }
-
-        private void SetSessionCart(List<int> cart)
-        {
-            HttpContext.Session.SetString("UserCart", JsonSerializer.Serialize(cart));
-        }
-
+        [HttpGet]
         public async Task<IActionResult> Checkout()
         {
-            if (!User.Identity.IsAuthenticated)
+            if (!User.Identity.IsAuthenticated) return RedirectToAction("Login", "Account");
+
+            var courses = await _cartBL.GetCartCoursesAsync();
+            if (courses == null || courses.Count == 0) return RedirectToAction("Index");
+
+            return View(courses);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CreateCheckoutSession()
+        {
+            var courses = await _cartBL.GetCartCoursesAsync();
+            if (courses == null || courses.Count == 0) return RedirectToAction("Index");
+
+            var lineItems = new List<SessionLineItemOptions>();
+            foreach (var course in courses)
             {
-                TempData["Error"] = "You must log in to checkout.";
-                return RedirectToAction("Login", "Account");
-            }
-
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var student = await _context.Set<StudentProfile>().FirstOrDefaultAsync(s => s.UserId == userId);
-
-            if (student == null)
-            {
-                return BadRequest("Student profile not found.");
-            }
-
-            var cartIds = GetSessionCart();
-
-            if (cartIds.Any())
-            {
-                foreach (var courseId in cartIds)
+                var price = course.DiscountPrice.HasValue && course.DiscountPrice > 0 ? course.DiscountPrice.Value : course.BasePrice;
+                lineItems.Add(new SessionLineItemOptions
                 {
-                    var alreadyEnrolled = await _context.Set<CourseEnrollment>()
-                        .AnyAsync(e => e.CourseId == courseId && e.StudentId == student.Id);
-
-                    if (!alreadyEnrolled)
+                    PriceData = new SessionLineItemPriceDataOptions
                     {
-                        var enrollment = new CourseEnrollment
+                        Currency = "usd",
+                        UnitAmount = (long)(price * 100), 
+                        ProductData = new SessionLineItemPriceDataProductDataOptions
                         {
-                            CourseId = courseId,
-                            StudentId = student.Id,
-                            EnrollmentDate = DateTime.Now,
-                            ProgressPercentage = 0
-                        };
-                        _context.Set<CourseEnrollment>().Add(enrollment);
-                    }
-                }
-
-                await _context.SaveChangesAsync();
-
-                HttpContext.Session.Remove("UserCart");
+                            Name = course.Title,
+                        },
+                    },
+                    Quantity = 1,
+                });
             }
 
-            return View("CheckoutSuccess");
+            var options = new SessionCreateOptions
+            {
+                LineItems = lineItems,
+                Mode = "payment",
+                SuccessUrl = Url.Action("CheckoutSuccess", "Cart", null, Request.Scheme) + "?session_id={CHECKOUT_SESSION_ID}",
+                CancelUrl = Url.Action("Index", "Cart", null, Request.Scheme),
+            };
+
+            var service = new SessionService();
+            var session = await service.CreateAsync(options);
+
+            return Redirect(session.Url);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> CheckoutSuccess(string session_id)
+        {
+            if (!User.Identity.IsAuthenticated) return RedirectToAction("Login", "Account");
+
+            await _cartBL.ProcessCheckoutAsync(User, session_id);
+
+            return View();
+        }
+
+        public IActionResult GetCount()
+        {
+            return Json(_cartBL.GetSessionCart().Count);
+        }
+
+        public IActionResult GetCartIds()
+        {
+            return Json(_cartBL.GetSessionCart());
         }
     }
-
 }

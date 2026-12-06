@@ -1,4 +1,4 @@
-
+using Stripe;
 namespace EduHub
 {
     public class Program
@@ -6,7 +6,7 @@ namespace EduHub
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-
+            StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"];
             // Add services to the container.
             builder.Services.AddControllersWithViews();
             builder.Services.AddHttpContextAccessor();
@@ -33,6 +33,8 @@ namespace EduHub
             // Business Logic
             builder.Services.AddScoped<CoursesBL>();
             builder.Services.AddScoped<AccountBL>();
+            builder.Services.AddScoped<CartBL>();
+            builder.Services.AddScoped<WishlistBL>();
 
             // Session
             builder.Services.AddSession(options =>

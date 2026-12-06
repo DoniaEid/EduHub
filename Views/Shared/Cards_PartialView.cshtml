@@ -10,9 +10,9 @@
             <div class="course-card">
 
                 <div class="course-card-img-wrap">
-                    <button class="btn-card-wishlist" type="button" title="Add to wishlist">
-                        <i class="bi bi-heart"></i>
-                    </button>
+                 <a href="/Wishlist/Add/@Course.Id" data-id="@Course.Id" class="btn-card-wishlist" title="Add to wishlist"> 
+                    <i class="bi bi-heart"></i>
+                 </a>
 
                     <img src="/Images/@Course.ImageUrl"
                          alt="@Course.Title"
@@ -25,7 +25,7 @@
                         @Course.Category
                     </div>
 
-                    <a href="#" class="course-card-title">
+                    <a href="/Course/Details/@Course.Id" class="course-card-title">
                         @Course.Title
                     </a>
 
@@ -97,10 +97,9 @@
 
                         </div>
 
-                        <button class="btn btn-card-add" type="button">
-                            <i class="bi bi-cart-plus"></i>
-                            Add
-                        </button>
+                       <a href="/Cart/Add/@Course.Id" data-id="@Course.Id" class="btn btn-card-add" style="text-decoration: none;">
+                          <i class="bi bi-cart-plus"></i> Add
+                       </a>
 
                     </div>
 
@@ -114,3 +113,44 @@
 <div id="coursesJson" class="d-none">
     @Html.Raw(Json.Serialize(Model))
 </div>
+<script>
+    $(document).off('click', '.btn-card-wishlist').on('click', '.btn-card-wishlist', function (e) {
+        
+        e.preventDefault();     
+        e.stopPropagation();    
+
+        var btn = $(this);
+        var url = btn.attr('href');
+
+        $.ajax({
+            url: url,
+            type: 'GET',
+            success: function (response) {
+                if (response.success) {
+                    btn.find('i').removeClass('bi-heart').addClass('bi-heart-fill text-danger');
+                    
+                    
+                    $('.wishlist-count-badge').text(response.count).show();
+                }
+            },
+            error: function () {
+                alert('please ensure you are logged in.');
+            }
+        });
+    });
+      $(document).off('click', '.btn-card-add').on('click', '.btn-card-add', function (e) {
+            e.preventDefault();
+            var btn = $(this);
+            var url = btn.attr('href');
+
+                      $.get(url, function (response) {
+                if (response.success) {
+                    $('.cart-count-badge').text(response.count).show();
+                    btn.html('<i class="bi bi-check2"></i> Added').removeClass('btn-card-add').addClass('btn-success');
+                } else {
+                   
+                    alert(response.message);
+                }
+            });
+        });
+</script>

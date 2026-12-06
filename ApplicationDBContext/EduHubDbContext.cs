@@ -8,6 +8,8 @@ namespace EduHub.ApplicationDBContext
         public DbSet<FavouriteCourse> FavouriteCourses { get; set; }
         public DbSet<CourseEnrollment> CourseEnrollments { get; set; }
         public DbSet<StudentProfile> StudentProfile { get; set; }
+        public DbSet<Order> Orders { get; set; }
+        public DbSet<OrderItem> OrderItems { get; set; }
         public EduHubDbContext(
             DbContextOptions<EduHubDbContext> options)
             : base(options)

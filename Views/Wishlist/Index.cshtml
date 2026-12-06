@@ -10,7 +10,7 @@
     @if (!Model.Any())
     {
         <div class="alert alert-info">
-            Your wishlist is empty. <a href="/Course" class="alert-link">Browse courses</a> to add some!
+            Your wishlist is empty. <a href="/Courses/Course" class="alert-link">Browse courses</a> to add some!
         </div>
     }
     else
@@ -20,13 +20,16 @@
             {
                 <div class="col-md-4 mb-4">
                     <div class="card shadow-sm h-100">
-                        <img src="@(string.IsNullOrEmpty(item.ImageUrl) ? "https://via.placeholder.com/300x200" : item.ImageUrl)" class="card-img-top" alt="...">
+                        <img src="/Images/@item.ImageUrl" class="card-img-top" alt="Course Image" style="height: 200px; object-fit: cover;">
+                        
                         <div class="card-body">
                             <h5 class="card-title">@item.Title</h5>
-                            <p class="card-text text-muted" style="font-size: 14px;">By @item.Instructor?.User?.FullName</p>
                             <h6 class="fw-bold">@(item.IsFree ? "Free" : $"${item.BasePrice}")</h6>
-
-                            <a href="/Course/Details/@item.Id" class="btn btn-primary btn-sm mt-2 w-100">View Course</a>
+                            
+                            <div class="d-flex justify-content-between mt-3">
+                                <a href="/Course/Details/@item.Id" class="btn btn-primary btn-sm w-50 me-2">View Course</a>
+                                <a href="/Wishlist/Remove/@item.Id" class="btn btn-outline-danger btn-sm w-50">Remove</a>
+                            </div>
                         </div>
                     </div>
                 </div>
