@@ -140,49 +140,35 @@
             }
         </div>
     </div>
-<div class="card mt-4 p-4 shadow-sm bg-light border-0" style="border-radius: 12px;">
-    <h4 class="fw-bold mb-3">Write a Review</h4>
-    
-    @if (User.Identity.IsAuthenticated)
-    {
-        if (ViewBag.IsEnrolled == true)
+             
+        @if (User.Identity.IsAuthenticated && ViewBag.IsEnrolled == true)
         {
-            <p class="text-muted" style="font-size: 14px;">Share your experience with other students.</p>
-            <form asp-action="AddReview" method="post">
-                <input type="hidden" name="CourseId" value="@Model.Id" />
-                <div class="mb-3">
-                    <label class="fw-bold mb-2">Rating</label>
-                    <select name="Rating" class="form-select" required>
-                        <option value="">Choose a rating...</option>
-                        <option value="5">⭐⭐⭐⭐⭐ (Excellent)</option>
-                        <option value="4">⭐⭐⭐⭐ (Good)</option>
-                        <option value="3">⭐⭐⭐ (Average)</option>
-                        <option value="2">⭐⭐ (Poor)</option>
-                        <option value="1">⭐ (Terrible)</option>
-                    </select>
-                </div>
-                <div class="mb-3">
-                    <label class="fw-bold mb-2">Your Review</label>
-                    <textarea name="Comment" class="form-control" rows="4" placeholder="What did you like about this course?" required></textarea>
-                </div>
-                <button type="submit" class="btn btn-primary fw-bold px-4 py-2">Submit Review</button>
-            </form>
-        }
-        else
-        {
-            <!-- لو مسجل دخول بس مش شاري الكورس -->
-            <div class="alert alert-warning mb-0">
-                <i class="bi bi-info-circle me-2"></i> You must enroll in this course to leave a review.
+            <div class="card mt-5 p-4 border-0" style="border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); background-color: #fcfcfc;">
+                <h4 class="fw-bold mb-3">Write a Review</h4>
+                
+                <form asp-action="AddReview" method="post">
+                    <input type="hidden" name="CourseId" value="@Model.Id" />
+                    
+                    <!-- النجوم -->
+                    <div class="rating-stars mb-3 d-flex gap-1" style="font-size: 24px;">
+                        <input type="hidden" name="Rating" id="ratingValue" required />
+                        <i class="bi bi-star text-secondary" style="cursor: pointer;" onclick="setRating(1)" onmouseover="hoverRating(1)" onmouseout="resetRating()"></i>
+                        <i class="bi bi-star text-secondary" style="cursor: pointer;" onclick="setRating(2)" onmouseover="hoverRating(2)" onmouseout="resetRating()"></i>
+                        <i class="bi bi-star text-secondary" style="cursor: pointer;" onclick="setRating(3)" onmouseover="hoverRating(3)" onmouseout="resetRating()"></i>
+                        <i class="bi bi-star text-secondary" style="cursor: pointer;" onclick="setRating(4)" onmouseover="hoverRating(4)" onmouseout="resetRating()"></i>
+                        <i class="bi bi-star text-secondary" style="cursor: pointer;" onclick="setRating(5)" onmouseover="hoverRating(5)" onmouseout="resetRating()"></i>
+                    </div>
+
+                    <div class="mb-3">
+                        <textarea name="Comment" class="form-control form-control-lg" rows="5" placeholder="Tell us what you like about our service or how we can improve." required style="font-size: 15px; border-radius: 8px; resize: none;"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary fw-bold px-4 py-2" style="border-radius: 8px; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 45%, #06b6d4 100%); border: none;">
+                        Submit Review
+                    </button>
+                </form>
             </div>
         }
-    }
-    else
-    {
-        <div class="alert alert-info mb-0">
-            You must <a asp-controller="Account" asp-action="Login" class="alert-link">log in</a> to write a review.
-        </div>
-    }
-</div>
 
     <div style="flex: 1;">
         <div class="card p-3 shadow-sm sticky-top" style="top: 20px; border-radius: 12px;">
@@ -279,5 +265,35 @@
             }
         });
     </script>
+    <script>
+    let currentRating = 0;
+
+    function setRating(rating) {
+        currentRating = rating;
+        document.getElementById('ratingValue').value = rating;
+        updateStars(rating);
+    }
+
+    function hoverRating(rating) {
+        updateStars(rating);
+    }
+
+    function resetRating() {
+        updateStars(currentRating);
+    }
+
+    function updateStars(rating) {
+        const stars = document.querySelectorAll('.rating-stars i');
+        stars.forEach((star, index) => {
+            if (index < rating) {
+                star.classList.remove('bi-star', 'text-secondary');
+                star.classList.add('bi-star-fill', 'text-warning');
+            } else {
+                star.classList.remove('bi-star-fill', 'text-warning');
+                star.classList.add('bi-star', 'text-secondary');
+            }
+        });
+    }
+</script>
 }
 }
