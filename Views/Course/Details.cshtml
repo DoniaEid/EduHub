@@ -13,12 +13,14 @@
 <div style="background-color: #1e1e2d; color: white; padding: 40px 20px;">
     <div class="container">
         <p style="color: #a0a0b0; font-size: 14px;">
-            <a href="/" class="text-white text-decoration-none">Home</a> >
-            <a href="/Course" class="text-white text-decoration-none">Courses</a> >
+            <a asp-controller="Home" asp-action="Index" class="text-white text-decoration-none">Home</a> >
+            <a asp-controller="Courses" asp-action="Course" class="text-white text-decoration-none">Courses</a> >
             <span class="text-warning">@(Model.Category?.Name ?? "General")</span>
         </p>
 
-        <h1 style="font-weight: bold; font-size: 36px;">@Model.Title</h1>
+        <h1 style="font-weight: bold; font-size: 36px; color: white;">
+            @Model.Title
+        </h1>
         <p style="color: #a0a0b0; font-size: 16px;">@Model.Description</p>
 
         <div style="display: flex; gap: 15px; align-items: center; margin-top: 20px;">
@@ -297,3 +299,6 @@
 </script>
 }
 }
+
+
+

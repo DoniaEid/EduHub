@@ -17,9 +17,10 @@ namespace EduHub.Controllers
             return Json(new { success = true, count = newCount });
         }
 
-        public async Task<IActionResult> Remove(int id)
+        [HttpPost]
+        public async Task<IActionResult> Remove(int Id)
         {
-            await _wishlistBL.RemoveFromWishlistAsync(id, User);
+            await _wishlistBL.RemoveFromWishlistAsync(Id, User);
             return RedirectToAction(nameof(Index));
         }
 

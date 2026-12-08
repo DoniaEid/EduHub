@@ -1,0 +1,91 @@
+﻿.wishlist-page {
+    padding-bottom: 70px;
+}
+
+.wishlist-remove-btn {
+    background-color: #fff;
+    color: #dc4c5b;
+    border: 1px solid #dc4c5b;
+    border-radius: 25px;
+    padding: 8px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+    .wishlist-remove-btn:hover {
+        background-color: #dc4c5b;
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(220, 76, 91, 0.2);
+    }
+
+
+
+.empty-wishlist {
+    text-align: center;
+    background: #fff;
+    border: 1px solid #e9edf5;
+    border-radius: 18px;
+    padding: 55px 20px;
+    margin: 30px auto 70px;
+    max-width: 750px;
+    box-shadow: 0 5px 25px rgba(20, 35, 70, 0.05);
+}
+
+.empty-wishlist-icon {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    background: #fff0f2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .empty-wishlist-icon i {
+        font-size: 40px;
+        color: #e45b70;
+    }
+
+.empty-wishlist h3 {
+    color: #172033;
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.empty-wishlist p {
+    color: #7b8495;
+    font-size: 15px;
+    line-height: 1.7;
+    max-width: 450px;
+    margin: 0 auto 25px;
+}
+
+.browse-courses-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 25px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #2457e6, #168bd5);
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+    .browse-courses-btn:hover {
+        color: white;
+        transform: translateY(-3px);
+        box-shadow: 0 6px 16px rgba(36, 87, 230, 0.25);
+    }
+
+
+
+
+

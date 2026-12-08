@@ -303,6 +303,66 @@
 
 @section Scripts {
     <script>
-      
+        $(document).off('click', '.btn-card-add')
+            .on('click', '.btn-card-add', function (e) {
+
+                e.preventDefault();
+
+                var btn = $(this);
+                var url = btn.attr('href');
+
+                $.get(url, function (response) {
+
+                    if (response.success) {
+
+                        $('.cart-count-badge')
+                            .text(response.count)
+                            .show();
+
+                        btn.html('<i class="bi bi-check2"></i> Added')
+                            .removeClass('btn-card-add')
+                            .addClass('btn-success');
+
+                    } else {
+
+                        alert(response.message);
+
+                    }
+
+                }).fail(function (xhr) {
+
+                    console.log(xhr.responseText);
+                    alert('Something went wrong!');
+
+                });
+
+            });
+
+        $(document).off('click', '.btn-card-wishlist').on('click', '.btn-card-wishlist', function (e) {
+        
+            e.preventDefault();
+            e.stopPropagation();
+
+            var btn = $(this);
+            var url = btn.attr('href');
+
+            $.ajax({
+                url: url,
+                type: 'GET',
+                success: function (response) {
+                    if (response.success) {
+                        btn.find('i').removeClass('bi-heart').addClass('bi-heart-fill text-danger');
+                    
+                    
+                        $('.wishlist-count-badge').text(response.count).show();
+                    }
+                },
+                error: function () {
+                    alert('please ensure you are logged in.');
+                }
+            });
+        });
+
+
     </script>
 }

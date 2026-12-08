@@ -1,9 +1,8 @@
-﻿
+﻿@model CourseViewModel
+
 @{
     ViewData["Title"] = "Courses";
 }
-
-@model CourseViewModel
 
 @section Styles {
     <link rel="stylesheet" href="~/css/Main/Course.css" />
@@ -316,31 +315,8 @@
                 </div>
 
                 <!-- Pagination -->
-                <nav aria-label="Courses pagination"
-                     class="mt-4"
-                     id="paginationNav">
-
-                    <ul class="pagination justify-content-center"
-                        id="paginationUl">
-
-                        <li class="page-item disabled">
-                            <a class="page-link" href="#">Previous</a>
-                        </li>
-
-                        <li class="page-item active">
-                            <a class="page-link" href="#">1</a>
-                        </li>
-
-                        <li class="page-item">
-                            <a class="page-link" href="#">2</a>
-                        </li>
-
-                        <li class="page-item">
-                            <a class="page-link" href="#">Next</a>
-                        </li>
-
-                    </ul>
-                </nav>
+                <ul class="pagination" id="paginationNav">
+                </ul>
 
             </section>
 
@@ -348,23 +324,27 @@
     </div>
 </main>
 
+
 @section Scripts {
 
     <script>
 
         let displayedCourses = [];
+        let currentPage = 1;
+        let pageSize = 6;
+        let totalCoursesCount = 0;
 
         let initialFilters = {
             category: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.Category ?? "")),
             price: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
-                ViewBag.IsFree == true ? "Free" : "")),
+                                            ViewBag.IsFree == true ? "Free" : "")),
             title: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.TitleCourse ?? ""))
-        };
+                };
 
         $(document).ready(function () {
 
             if (initialFilters.category !== "") {
-                $(`.filter-category`).filter(function () {
+                $('.filter-category').filter(function () {
                     return $(this).val() === initialFilters.category;
                 }).prop("checked", true);
             }
@@ -380,14 +360,20 @@
         });
 
         // Apply Filters
-        function ApplyFilters() {
+        function ApplyFilters(resetPage = true) {
+
+            if (resetPage) {
+                currentPage = 1;
+            }
 
             let filters = {
                 category: $(".filter-category:checked").val() || "",
                 price: $(".filter-price:checked").val() || "",
                 level: $(".filter-level:checked").val() || "",
                 rating: $(".filter-rating:checked").val() || "0",
-                title: $("#catalogSearchInput").val() || ""
+                title: $("#catalogSearchInput").val() || "",
+                page: currentPage,
+                pageSize: pageSize
             };
 
             UpdateActiveFilters(filters);
@@ -399,10 +385,11 @@
 
                 success: function (result) {
 
-                    displayedCourses = result;
+                    displayedCourses = result.courses;
+                    totalCoursesCount = result.count;
 
+                    UpdatePagination();
                     SortCourses();
-                    UpdateResultsCount();
                 },
 
                 error: function (xhr, status, error) {
@@ -464,47 +451,47 @@
 
             if (filters.category !== "") {
                 tags += `
-                    <span class="active-filter-badge">
-                        Category: ${escapeHtml(filters.category)}
-                        <button type="button" class="remove-filter"
-                                data-filter="category">&times;</button>
-                    </span>`;
+                            <span class="active-filter-badge">
+                                Category: ${escapeHtml(filters.category)}
+                                <button type="button" class="remove-filter"
+                                        data-filter="category">&times;</button>
+                            </span>`;
             }
 
             if (filters.price !== "") {
                 tags += `
-                    <span class="active-filter-badge">
-                        Price: ${escapeHtml(filters.price)}
-                        <button type="button" class="remove-filter"
-                                data-filter="price">&times;</button>
-                    </span>`;
+                            <span class="active-filter-badge">
+                                Price: ${escapeHtml(filters.price)}
+                                <button type="button" class="remove-filter"
+                                        data-filter="price">&times;</button>
+                            </span>`;
             }
 
             if (filters.level !== "") {
                 tags += `
-                    <span class="active-filter-badge">
-                        Level: ${escapeHtml(filters.level)}
-                        <button type="button" class="remove-filter"
-                                data-filter="level">&times;</button>
-                    </span>`;
+                            <span class="active-filter-badge">
+                                Level: ${escapeHtml(filters.level)}
+                                <button type="button" class="remove-filter"
+                                        data-filter="level">&times;</button>
+                            </span>`;
             }
 
             if (filters.rating !== "0") {
                 tags += `
-                    <span class="active-filter-badge">
-                        Rating: ${escapeHtml(filters.rating)}+
-                        <button type="button" class="remove-filter"
-                                data-filter="rating">&times;</button>
-                    </span>`;
+                            <span class="active-filter-badge">
+                                Rating: ${escapeHtml(filters.rating)}+
+                                <button type="button" class="remove-filter"
+                                        data-filter="rating">&times;</button>
+                            </span>`;
             }
 
             if (filters.title !== "") {
                 tags += `
-                    <span class="active-filter-badge">
-                        Search: ${escapeHtml(filters.title)}
-                        <button type="button" class="remove-filter"
-                                data-filter="title">&times;</button>
-                    </span>`;
+                            <span class="active-filter-badge">
+                                Search: ${escapeHtml(filters.title)}
+                                <button type="button" class="remove-filter"
+                                        data-filter="title">&times;</button>
+                            </span>`;
             }
 
             if (tags === "") {
@@ -548,7 +535,6 @@
             $("#catAll").prop("checked", true);
             $("#priceAll").prop("checked", true);
 
-            // No All Levels radio exists
             $(".filter-level").prop("checked", false);
 
             $("#rateAll").prop("checked", true);
@@ -563,6 +549,71 @@
         $("#resetFiltersBtn").on("click", function () {
             ResetFilters();
         });
+
+        // Update Pagination
+      
+       
+        function UpdatePagination() {
+
+            let totalPages = Math.ceil(totalCoursesCount / pageSize);
+            let pagination = $("#paginationNav");
+
+            pagination.empty();
+
+            if (totalPages <= 1) return;
+
+            // Previous Arrow
+            let prevButton = $("<button>")
+                .addClass("page-link arrow-btn")
+                .html('<i class="bi bi-chevron-left"></i>')
+                .prop("disabled", currentPage === 1)
+                .on("click", function () {
+                    GoToPage(currentPage - 1);
+                });
+
+            pagination.append(
+                $("<li>").addClass("page-item").append(prevButton)
+            );
+
+            // Page Numbers
+            for (let i = 1; i <= totalPages; i++) {
+
+                let pageButton = $("<button>")
+                    .addClass("page-link")
+                    .text(i)
+                    .toggleClass("active-page", i === currentPage)
+                    .on("click", function () {
+                        GoToPage(i);
+                    });
+
+                pagination.append(
+                    $("<li>").addClass("page-item").append(pageButton)
+                );
+            }
+
+            // Next Arrow
+            let nextButton = $("<button>")
+                .addClass("page-link arrow-btn")
+                .html('<i class="bi bi-chevron-right"></i>')
+                .prop("disabled", currentPage === totalPages)
+                .on("click", function () {
+                    GoToPage(currentPage + 1);
+                });
+
+            pagination.append(
+                $("<li>").addClass("page-item").append(nextButton)
+            );
+        }
+
+
+
+        // Go To Page
+        function GoToPage(page) {
+
+            currentPage = page;
+
+            ApplyFilters(false);
+        }
 
     </script>
 }

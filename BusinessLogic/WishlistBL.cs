@@ -45,15 +45,23 @@ namespace EduHub.BusinessLogic
             return newCount;
         }
 
+
+
         public async Task RemoveFromWishlistAsync(int courseId, ClaimsPrincipal user)
         {
-            if (user.Identity.IsAuthenticated)
+            if (user.Identity?.IsAuthenticated == true)
             {
                 var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
-                var student = await _context.Set<StudentProfile>().FirstOrDefaultAsync(s => s.UserId == userId);
+
+                var student = await _context.Set<StudentProfile>()
+                    .FirstOrDefaultAsync(s => s.UserId == userId);
+
                 if (student != null)
                 {
-                    var item = await _context.Set<FavouriteCourse>().FirstOrDefaultAsync(f => f.CourseId == courseId && f.StudentId == student.Id);
+                    var item = await _context.Set<FavouriteCourse>()
+                        .FirstOrDefaultAsync(f =>
+                            f.CourseId == courseId && f.StudentId == student.Id);
+
                     if (item != null)
                     {
                         _context.Set<FavouriteCourse>().Remove(item);
@@ -64,6 +72,7 @@ namespace EduHub.BusinessLogic
             else
             {
                 var wishlist = GetSessionWishlist();
+
                 if (wishlist.Contains(courseId))
                 {
                     wishlist.Remove(courseId);
@@ -71,6 +80,7 @@ namespace EduHub.BusinessLogic
                 }
             }
         }
+
         public async Task<List<int>> GetWishlistIdsAsync(ClaimsPrincipal user)
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -82,11 +92,11 @@ namespace EduHub.BusinessLogic
                 .Select(f => f.CourseId)
                 .ToListAsync();
         }
-        public async Task<List<Course>> GetWishlistCoursesAsync(ClaimsPrincipal user)
+        public async Task<List<CoursesCardViewModel>> GetWishlistCoursesAsync(ClaimsPrincipal user)
         {
             var userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
             var student = await _context.Set<StudentProfile>().FirstOrDefaultAsync(s => s.UserId == userId);
-            if (student == null) return new List<Course>();
+            if (student == null) return new List<CoursesCardViewModel>();
 
             var sessionWishlist = GetSessionWishlist();
             if (sessionWishlist.Any())
@@ -104,11 +114,34 @@ namespace EduHub.BusinessLogic
 
             return await _context.Set<FavouriteCourse>()
                 .Where(f => f.StudentId == student.Id)
-                .Include(f => f.Course).ThenInclude(c => c.Instructor).ThenInclude(i => i.User)
-                .Select(f => f.Course)
+                .Select(f => new CoursesCardViewModel
+                {
+                    Id = f.Course.Id,
+
+                    Category = f.Course.Category.Name,
+
+                    Title = f.Course.Title,
+
+                    NameInstructor = f.Course.Instructor.User.FullName,
+
+                    AverageRate = f.Course.CourseReviews.Any() ? f.Course.CourseReviews.Average(r => r.Rating) : 0,
+
+                    ImageUrl = f.Course.ImageUrl,
+
+                    NumberOfStudents = f.Course.CourseReviews.Count(),
+
+                    NumberOfHours = f.Course.NumberOfHours,
+
+                    Level = f.Course.Level,
+
+                    originalPrice = f.Course.BasePrice,
+
+                    discountedPrice = f.Course.DiscountPrice,
+
+                    Isfree = f.Course.IsFree
+                })
                 .ToListAsync();
         }
-
         public List<int> GetWishlistIds(ClaimsPrincipal user)
         {
             return GetSessionWishlist();
