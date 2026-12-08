@@ -15,6 +15,7 @@ namespace EduHub.BusinessLogic
         {
             return courses.Select(c => new CoursesCardViewModel
             {
+                Id = c.Id,
                 Category = c.Category.Name,
                 Title = c.Title,
                 NameInstructor = c.Instructor.User.FullName,

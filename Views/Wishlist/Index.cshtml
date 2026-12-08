@@ -1,0 +1,39 @@
+﻿@model IEnumerable<EduHub.Models.Course>
+
+@{
+    ViewData["Title"] = "My Wishlist";
+}
+
+<div class="container mt-5">
+    <h2 class="mb-4">My Wishlist</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            Your wishlist is empty. <a href="/Courses/Course" class="alert-link">Browse courses</a> to add some!
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <img src="/Images/@item.ImageUrl" class="card-img-top" alt="Course Image" style="height: 200px; object-fit: cover;">
+                        
+                        <div class="card-body">
+                            <h5 class="card-title">@item.Title</h5>
+                            <h6 class="fw-bold">@(item.IsFree ? "Free" : $"${item.BasePrice}")</h6>
+                            
+                            <div class="d-flex justify-content-between mt-3">
+                                <a href="/Course/Details/@item.Id" class="btn btn-primary btn-sm w-50 me-2">View Course</a>
+                                <a href="/Wishlist/Remove/@item.Id" class="btn btn-outline-danger btn-sm w-50">Remove</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,173 @@
+﻿@model EduHub.Models.Course
+
+@{
+    ViewData["Title"] = Model.Title;
+
+    var totalSeconds = Model.Sections.SelectMany(s => s.Lessons).Sum(l => l.DurationInSeconds);
+    var totalMinutes = Math.Round(totalSeconds / 60);
+
+    var avgRating = Model.CourseReviews.Any() ? Math.Round(Model.CourseReviews.Average(r => r.Rating), 1) : 0;
+    var studentCount = Model.CourseEnrollments?.Count ?? 0;
+}
+
+<div style="background-color: #1e1e2d; color: white; padding: 40px 20px;">
+    <div class="container">
+        <p style="color: #a0a0b0; font-size: 14px;">
+            <a href="/" class="text-white text-decoration-none">Home</a> >
+            <a href="/Course" class="text-white text-decoration-none">Courses</a> >
+            <span class="text-warning">@(Model.Category?.Name ?? "General")</span>
+        </p>
+
+        <h1 style="font-weight: bold; font-size: 36px;">@Model.Title</h1>
+        <p style="color: #a0a0b0; font-size: 16px;">@Model.Description</p>
+
+        <div style="display: flex; gap: 15px; align-items: center; margin-top: 20px;">
+            <span style="background-color: #ffc107; color: black; padding: 5px 10px; border-radius: 5px; font-weight: bold;">
+                @(Model.IsFree ? "Free Enrollment" : $"${Model.BasePrice}")
+            </span>
+
+            <span class="text-warning">
+                @if (avgRating > 0)
+                {
+                    <span>@avgRating ★★★★★</span>
+                }
+                (@Model.CourseReviews.Count reviews)
+            </span>
+            <span>👥 @studentCount students</span>
+        </div>
+
+        <div style="margin-top: 15px; font-size: 14px;">
+            👤 Created by <a href="/Instructor/Profile/@Model.InstructorId" style="color: #a0a0b0;">@(Model.Instructor?.User?.FullName ?? "Instructor")</a> |
+            🌐 @Model.Language |
+            📅 Last updated 2026
+        </div>
+    </div>
+</div>
+
+<div class="container" style="margin-top: 30px; display: flex; gap: 30px;">
+
+    <div style="flex: 2;">
+        <div class="card p-4 mb-4 shadow-sm">
+            <h3>What you'll learn in this course</h3>
+            <div class="row mt-3">
+                @foreach (var outcome in Model.LearningOutcome)
+                {
+                    <div class="col-md-6 mb-2">
+                        <span class="text-success">✓</span> @outcome.Description
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+            <div>
+                <h3 class="mb-0">Course Curriculum</h3>
+                <p class="text-muted" style="font-size: 14px;">
+                    @Model.Sections.Count sections • @Model.Sections.Sum(s => s.Lessons.Count) lectures • @totalMinutes total mins
+                </p>
+            </div>
+        </div>
+
+        <div>
+            @foreach (var sec in Model.Sections)
+            {
+                var secMins = Math.Round(sec.Lessons.Sum(l => l.DurationInSeconds) / 60);
+                <div class="card mb-2 shadow-sm border">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                        <strong>Section @sec.Order: @sec.Title</strong>
+                        <span>@secMins mins ⌃</span>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var lesson in sec.Lessons)
+                        {
+                            var lessonMins = Math.Round(lesson.DurationInSeconds / 60);
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>▶️ @lesson.Title</span>
+                                <div>
+                                    @if (lesson.IsPreview)
+                                    {
+                                        <a href="/Course/Preview/@lesson.Id" class="btn btn-sm btn-primary me-2">Preview</a>
+                                    }
+                                    <span class="text-muted" style="font-size: 13px;">@lessonMins mins</span>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+        </div>
+
+        <div class="mt-5">
+            <h3>Meet your Instructor</h3>
+            <div class="card p-4 shadow-sm d-flex align-items-center" style="flex-direction: row;">
+
+                @if (!string.IsNullOrEmpty(Model.Instructor?.User?.ProfileImage))
+                {
+                    <img src="@Model.Instructor.User.ProfileImage" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin-right: 20px;" />
+                }
+                else
+                {
+                    <div style="width: 80px; height: 80px; border-radius: 50%; background-color: #e0e7ff; color: #4f46e5; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: bold; margin-right: 20px;">
+                        @(Model.Instructor?.User?.FullName?.Substring(0, 1).ToUpper() ?? "I")
+                    </div>
+                }
+
+                <div>
+                    <h5 class="mb-1"><a href="/Instructor/Profile/@Model.InstructorId" class="text-dark text-decoration-none">@(Model.Instructor?.User?.FullName ?? "Instructor")</a></h5>
+                    <p class="text-muted mb-0" style="font-size: 14px;">Senior Software Architect & Best-Selling Educator</p>
+                    <p class="mt-2 mb-0" style="font-size: 14px;">@(Model.Instructor?.Bio ?? "No bio available.")</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5 mb-5">
+            <h3>Student Feedback & Reviews</h3>
+            @if (Model.CourseReviews.Any())
+            {
+                <p>@avgRating ★★★★★ (@Model.CourseReviews.Count reviews)</p>
+                foreach (var review in Model.CourseReviews)
+                {
+                    <div class="card mb-2 p-3 shadow-sm">
+                        <strong>@review.Student?.User?.FullName</strong>
+                        <span class="text-warning">(@review.Rating ★)</span>
+                        <p class="mb-0 mt-2">@review.Comment</p>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="text-muted">No student reviews yet for this section.</p>
+            }
+        </div>
+    </div>
+
+    <div style="flex: 1;">
+        <div class="card p-3 shadow-sm sticky-top" style="top: 20px; border-radius: 12px;">
+
+            <div style="position: relative;">
+                <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://via.placeholder.com/400x200" : Model.ImageUrl)" class="img-fluid rounded" alt="Course Image" />
+                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
+                    <a href="/Course/Preview/@Model.Id" class="btn btn-light rounded-circle shadow" style="width: 60px; height: 60px; font-size: 24px; padding-left: 18px; padding-top: 12px;">▶</a>
+                </div>
+                <p class="text-center text-white mt-1" style="position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.5); margin: 0; padding: 5px;">Preview This Course</p>
+            </div>
+
+            <h2 class="mt-4 mb-3">@(Model.IsFree ? "Free" : $"${Model.BasePrice}")</h2>
+
+            <button class="btn btn-success w-100 mb-2" style="background-color: #198754; border-radius: 8px;">Go to Learning</button>
+            <a href="/Wishlist/Add/@Model.Id" class="btn btn-outline-dark w-100 mb-2" style="border-radius: 8px;">♡ Add To Wishlist</a>
+            <a href="/Cart/Add/@Model.Id" class="btn btn-outline-dark w-100" style="border-radius: 8px;">🛒 Add to Cart</a>
+
+            <p class="text-center mt-3 text-muted" style="font-size: 12px;">30-Day Money-Back Guarantee</p>
+
+            <hr />
+            <p class="fw-bold mb-2" style="font-size: 14px;">THIS COURSE INCLUDES:</p>
+            <ul class="list-unstyled text-muted" style="font-size: 14px;">
+                <li class="mb-1">📺 @totalMinutes total mins on-demand video</li>
+                <li class="mb-1">📄 @Model.Sections.Sum(s => s.Lessons.Count) downloadable resources</li>
+                <li class="mb-1">📱 Access on mobile and TV</li>
+                <li>♾️ Full lifetime access</li>
+            </ul>
+        </div>
+    </div>
+</div>
