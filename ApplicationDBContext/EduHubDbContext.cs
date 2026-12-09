@@ -1,4 +1,6 @@
 ﻿
+using Stripe.V2.Core.Accounts;
+
 namespace EduHub.ApplicationDBContext
 {
     public class EduHubDbContext : IdentityDbContext<ApplicationUser>
@@ -10,6 +12,12 @@ namespace EduHub.ApplicationDBContext
         public DbSet<StudentProfile> StudentProfile { get; set; }
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
+        public DbSet<Section> Section { get; set; }
+
+        public DbSet<StudentProfile> StudentProfiles { get; set; }
+        public DbSet<LessonProgress> LessonProgress { get; set; }
+
+        public DbSet<Lesson> Lesson{ get; set; }
         public EduHubDbContext(
             DbContextOptions<EduHubDbContext> options)
             : base(options)
@@ -56,8 +64,11 @@ namespace EduHub.ApplicationDBContext
             modelBuilder.Entity<Course>()
                       .HasIndex(c =>c.CategoryId);
 
-
-
+            modelBuilder.Entity<LessonProgress>()
+                        .HasIndex(lp => new { lp.EnrollmentId, lp.LessonId })
+                        .IsUnique();
+            modelBuilder.Entity<CourseEnrollment>()
+             .ToTable("CourseEnrollments", "dbo");
         }
 
 

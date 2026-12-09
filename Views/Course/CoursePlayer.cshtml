@@ -1,0 +1,718 @@
+﻿@model EduHub.ViewModels.CoursePlayerViewModel
+
+@{
+    ViewData["Title"] = "Course Player";
+    Layout = "~/Views/Shared/Main_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/video.js/8.10.0/video-js.min.css" />
+    <link rel="stylesheet"
+          href="~/css/Main/CoursePlayer.css"
+          asp-append-version="true" />
+}
+
+<div class="player-page">
+
+    <header class="course-bar">
+        <h1 id="courseTitle">@Model.CourseTitle</h1>
+
+        <div class="course-progress">
+            <progress id="courseProgress"
+                      value="@Math.Clamp(Model.PercentageCompleted, 0.0, 100.0)"
+                      max="100"></progress>
+
+            <span id="progressText">
+                @($"{Math.Clamp(Model.PercentageCompleted, 0.0, 100.0):F0}%")
+            </span>
+
+            <button type="button" id="certificateBtn" class="btn-main" disabled>
+                Get certificate
+            </button>
+        </div>
+    </header>
+
+    <div class="player-grid">
+
+        <main class="player-main">
+
+            <div class="video-box">
+                <video id="lessonVideo"
+                       class="video-js vjs-big-play-centered"
+                       preload="metadata"
+                       playsinline>
+                </video>
+
+                <div id="quizBox" class="quiz-box" hidden></div>
+            </div>
+
+            <div class="lesson-head">
+                <h2 id="lessonTitle">Choose a lesson</h2>
+
+                <div class="lesson-actions">
+                    <button type="button" id="prevBtn">Previous</button>
+                    <button type="button" id="completeBtn">Mark as complete</button>
+                    <button type="button" id="nextBtn" class="btn-main">Next lesson</button>
+                </div>
+            </div>
+
+            <nav class="tabs">
+                <button type="button" class="active" data-tab="overview">Overview</button>
+                <button type="button" data-tab="notes">Notes</button>
+                <button type="button" data-tab="qa">Q&A</button>
+                <button type="button" data-tab="announcements">Announcements</button>
+            </nav>
+
+            <section class="tab-panel" id="overview">
+                <p id="lessonDesc"></p>
+            </section>
+
+            <section class="tab-panel" id="notes" hidden>
+                <div class="input-row">
+                    <textarea id="noteInput" rows="2"
+                              placeholder="Write a note at the current time"></textarea>
+                    <button type="button" id="addNoteBtn" class="btn-main">Save note</button>
+                </div>
+                <ul id="notesList" class="item-list"></ul>
+            </section>
+
+            <section class="tab-panel" id="qa" hidden>
+                <div class="input-row">
+                    <textarea id="questionInput" rows="2"
+                              placeholder="Ask the instructor a question"></textarea>
+                    <button type="button" id="askBtn" class="btn-main">Post question</button>
+                </div>
+                <ul id="questionsList" class="item-list"></ul>
+            </section>
+
+            <section class="tab-panel" id="announcements" hidden>
+                <p>No announcements yet.</p>
+            </section>
+
+        </main>
+
+        <aside class="curriculum">
+            <h3>Course content</h3>
+
+            <div id="sectionsList">
+
+                @foreach (var s in Model.Sections)
+                {
+                    <div class="curriculum-section">
+
+                        <button type="button" class="section-header" aria-expanded="false">
+                            <span>@s.Title</span>
+                            <span class="arrow">⌄</span>
+                        </button>
+
+                        <div class="section-lessons">
+
+                            @foreach (var lesson in s.Lessons)
+                            {
+                                var savedProgress = lesson.LessonProgresses.FirstOrDefault();
+
+                                var percentage = Math.Clamp(
+                                    savedProgress?.ProgressPercentage ?? 0.0,
+                                    0.0,
+                                    100.0
+                                );
+
+                                var watchedSeconds = Math.Max(
+                                    0,
+                                    savedProgress?.WatchedSeconds ?? 0
+                                );
+
+                                <button type="button"
+                                        class="lesson-item"
+                                        data-lesson-id="@lesson.Id"
+                                        data-title="@lesson.Title"
+                                        data-description="@lesson.Description"
+                                        data-video-url="@lesson.VideoUrl"
+                                        data-watched-seconds="@watchedSeconds"
+                                        data-progress-percentage="@percentage">
+
+                                    <span class="arrow"></span>
+
+                                    <span class="lesson-info">
+                                        <span class="lesson-title">@lesson.Title</span>
+
+                                        <span class="lesson-duration">
+                                            @($"{Math.Floor(lesson.DurationInSeconds / 60)} min")
+                                            @(lesson.DurationInSeconds % 60 > 0
+                                                ? $"{lesson.DurationInSeconds % 60} sec"
+                                                : "")
+                                        </span>
+
+                                        <span class="lesson-progress">
+                                            <span class="lesson-progress-fill"
+                                                  style="width: @(percentage)%"></span>
+                                        </span>
+
+                                        <span class="lesson-progress-text">
+                                            @($"{percentage:F0}%")
+                                        </span>
+                                    </span>
+
+                                </button>
+                            }
+
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </aside>
+
+    </div>
+
+    <div id="courseToast" class="course-toast">
+        <span class="toast-icon">✓</span>
+        <div>
+            <strong>Congratulations!</strong>
+            <p>You completed the course successfully.</p>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/video.js/8.10.0/video.min.js"></script>
+
+    <script>
+
+        const player = videojs('lessonVideo', {
+            controls: true,
+            fluid: true,
+            responsive: true,
+            aspectRatio: '16:9',
+            playbackRates: [0.5, 0.75, 1, 1.25, 1.5, 2],
+            controlBar: {
+                children: [
+                    'playToggle',
+                    'volumePanel',
+                    'currentTimeDisplay',
+                    'timeDivider',
+                    'durationDisplay',
+                    'progressControl',
+                    'playbackRateMenuButton',
+                    'fullscreenToggle'
+                ]
+            }
+        });
+
+        let isRestoringPosition = false;
+        let lessonLoadId = 0;
+        let toastTimer;
+
+        // Show course completion message
+        function showCourseCompletionToast() {
+
+            const toast = document.getElementById('courseToast');
+
+            if (!toast) return;
+
+            clearTimeout(toastTimer);
+            toast.classList.add('show');
+
+            toastTimer = setTimeout(function () {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+        // Open and close curriculum sections
+        document.querySelectorAll('.section-header').forEach(button => {
+
+            button.addEventListener('click', function () {
+
+                const section = this.closest('.curriculum-section');
+
+                section.classList.toggle('open');
+
+                this.setAttribute(
+                    'aria-expanded',
+                    section.classList.contains('open')
+                );
+            });
+        });
+
+        // Update lesson progress bar
+        // Progress can increase or decrease normally.
+        // Once it reaches 100%, it stays at 100%.
+        function updateLessonBar(lessonElement, percentage) {
+
+            percentage = Math.min(100, Math.max(0, percentage));
+
+            const currentPercentage = Number(
+                lessonElement.dataset.progressPercentage || 0
+            );
+
+            if (currentPercentage >= 100) {
+                percentage = 100;
+            }
+
+            lessonElement.dataset.progressPercentage = percentage;
+
+            const fill = lessonElement.querySelector('.lesson-progress-fill');
+            const text = lessonElement.querySelector('.lesson-progress-text');
+
+            if (fill) {
+                fill.style.width = `${percentage}%`;
+            }
+
+            if (text) {
+                text.textContent = `${Math.round(percentage)}%`;
+            }
+        }
+
+        // Save lesson progress
+        function saveLessonProgress(forcePercentage = null) {
+
+            if (isRestoringPosition) return null;
+
+            const activeLesson =
+                document.querySelector('.lesson-item.active');
+
+            if (!activeLesson) return null;
+
+            const currentTime = player.currentTime();
+            const duration = player.duration();
+
+            if (!Number.isFinite(currentTime) ||
+                !Number.isFinite(duration) ||
+                duration <= 0) {
+                return null;
+            }
+
+            const percentage = forcePercentage !== null
+                ? forcePercentage
+                : Math.min(100, (currentTime / duration) * 100);
+
+            updateLessonBar(activeLesson, percentage);
+
+            return $.ajax({
+
+                url: '@Url.Action("UpdateLessonProgress", "Course")',
+                type: 'POST',
+
+                data: {
+                    lessonId: activeLesson.dataset.lessonId,
+                    enrollmentId: @Model.EnrollmentId,
+                    courseId: @Model.CourseId,
+                    watchedSeconds: currentTime,
+                    progressPercentage: percentage
+                }
+
+            }).done(function (response) {
+
+                if (response.success) {
+
+                    activeLesson.dataset.watchedSeconds = currentTime;
+
+                    const courseProgress = Math.min(
+                        100,
+                        Math.max(0, response.courseProgress)
+                    );
+
+                    document.getElementById('courseProgress').value =
+                        courseProgress;
+
+                    document.getElementById('progressText').textContent =
+                        `${Math.round(courseProgress)}%`;
+                }
+
+            }).fail(function (xhr) {
+
+                console.error('Error saving progress:', xhr.responseText);
+
+            });
+        }
+
+        // Load lesson and restore saved playback position
+        function loadLesson(lessonElement) {
+
+            const fileName = lessonElement.dataset.videoUrl;
+
+            if (!fileName) {
+                alert('No video available for this lesson.');
+                return;
+            }
+
+            const currentLoadId = ++lessonLoadId;
+
+            const savedSeconds = Math.max(
+                0,
+                Number(lessonElement.dataset.watchedSeconds) || 0
+            );
+
+            const videoUrl = fileName.startsWith('/')
+                ? fileName
+                : `/videos/${encodeURIComponent(fileName)}`;
+
+            document.getElementById('lessonTitle').textContent =
+                lessonElement.dataset.title;
+
+            document.getElementById('lessonDesc').textContent =
+                lessonElement.dataset.description || '';
+
+            document.querySelectorAll('.lesson-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            lessonElement.classList.add('active');
+
+            const section =
+                lessonElement.closest('.curriculum-section');
+
+            if (section) {
+
+                section.classList.add('open');
+
+                section.querySelector('.section-header')
+                    .setAttribute('aria-expanded', 'true');
+            }
+
+            isRestoringPosition = true;
+
+            player.pause();
+
+            player.src({
+                src: videoUrl,
+                type: 'video/mp4'
+            });
+
+            player.playbackRate(1);
+
+            player.one('loadedmetadata', function () {
+
+                if (currentLoadId !== lessonLoadId) return;
+
+                const duration = player.duration();
+
+                if (!Number.isFinite(duration) || duration <= 0) {
+                    isRestoringPosition = false;
+                    return;
+                }
+
+                const resumeTime = Math.min(savedSeconds, duration);
+
+                if (resumeTime <= 0.5) {
+
+                    isRestoringPosition = false;
+
+                    player.play().catch(error => {
+                        console.log('Playback was blocked:', error);
+                    });
+
+                    return;
+                }
+
+                player.one('seeked', function () {
+
+                    if (currentLoadId !== lessonLoadId) return;
+
+                    isRestoringPosition = false;
+
+                    player.play().catch(error => {
+                        console.log('Playback was blocked:', error);
+                    });
+
+                });
+
+                player.currentTime(resumeTime);
+
+            });
+        }
+
+        // Select lesson
+        document.querySelectorAll('.lesson-item').forEach(button => {
+
+            button.addEventListener('click', function () {
+
+                const selectedLesson = this;
+
+                const activeLesson =
+                    document.querySelector('.lesson-item.active');
+
+                if (activeLesson && activeLesson !== selectedLesson) {
+
+                    const saveRequest = saveLessonProgress();
+
+                    if (saveRequest) {
+
+                        saveRequest.always(function () {
+                            loadLesson(selectedLesson);
+                        });
+
+                        return;
+                    }
+                }
+
+                loadLesson(selectedLesson);
+            });
+        });
+
+        // Update progress while playing
+        player.on('timeupdate', function () {
+
+            if (isRestoringPosition) return;
+
+            const activeLesson =
+                document.querySelector('.lesson-item.active');
+
+            if (!activeLesson) return;
+
+            const currentTime = player.currentTime();
+            const duration = player.duration();
+
+            if (!Number.isFinite(currentTime) ||
+                !Number.isFinite(duration) ||
+                duration <= 0) {
+                return;
+            }
+
+            const percentage = Math.min(
+                100,
+                (currentTime / duration) * 100
+            );
+
+            updateLessonBar(activeLesson, percentage);
+        });
+
+        // Save every 10 seconds
+        setInterval(function () {
+
+            if (!isRestoringPosition &&
+                !player.paused() &&
+                !player.ended()) {
+
+                saveLessonProgress();
+            }
+
+        }, 10000);
+
+        // Save on pause
+        player.on('pause', function () {
+
+            if (isRestoringPosition) return;
+
+            if (!player.ended()) {
+                saveLessonProgress();
+            }
+        });
+
+        // Get next or previous lesson
+        function getLessonByDirection(direction) {
+
+            const activeLesson =
+                document.querySelector('.lesson-item.active');
+
+            const allLessons = Array.from(
+                document.querySelectorAll('.lesson-item')
+            );
+
+            if (!activeLesson) {
+                return direction === 1 ? allLessons[0] : null;
+            }
+
+            const currentIndex = allLessons.indexOf(activeLesson);
+
+            return allLessons[currentIndex + direction] || null;
+        }
+
+        // Navigate to another lesson
+        function goToLesson(nextLesson) {
+
+            if (!nextLesson) return;
+
+            const activeLesson =
+                document.querySelector('.lesson-item.active');
+
+            if (activeLesson) {
+
+                const saveRequest = saveLessonProgress();
+
+                if (saveRequest) {
+
+                    saveRequest.always(function () {
+                        loadLesson(nextLesson);
+                    });
+
+                    return;
+                }
+            }
+
+            loadLesson(nextLesson);
+        }
+
+        // Automatically move to next lesson when video ends
+        player.on('ended', function () {
+
+            if (isRestoringPosition) return;
+
+            const activeLesson =
+                document.querySelector('.lesson-item.active');
+
+            if (!activeLesson) return;
+
+            updateLessonBar(activeLesson, 100);
+
+            const saveRequest = saveLessonProgress(100);
+
+            if (!saveRequest) return;
+
+            saveRequest.done(function (response) {
+
+                if (!response.success) return;
+
+                const nextLesson = getLessonByDirection(1);
+
+                if (nextLesson) {
+                    loadLesson(nextLesson);
+                } else {
+                    showCourseCompletionToast();
+                }
+            });
+        });
+
+        // Mark lesson as complete
+        document.getElementById('completeBtn')
+            .addEventListener('click', function () {
+
+                const activeLesson =
+                    document.querySelector('.lesson-item.active');
+
+                if (!activeLesson) {
+                    alert('Please choose a lesson first.');
+                    return;
+                }
+
+                const duration = player.duration();
+
+                if (!Number.isFinite(duration) || duration <= 0) return;
+
+                player.currentTime(duration);
+
+                updateLessonBar(activeLesson, 100);
+
+                const saveRequest = saveLessonProgress(100);
+
+                if (saveRequest) {
+
+                    saveRequest.done(function (response) {
+
+                        if (!response.success) return;
+
+                        activeLesson.dataset.watchedSeconds = duration;
+
+                        const nextLesson = getLessonByDirection(1);
+
+                        if (nextLesson) {
+                            loadLesson(nextLesson);
+                        } else {
+                            showCourseCompletionToast();
+                        }
+                    });
+                }
+            });
+
+        // Next lesson button
+        document.getElementById('nextBtn')
+            .addEventListener('click', function () {
+                goToLesson(getLessonByDirection(1));
+            });
+
+        // Previous lesson button
+        document.getElementById('prevBtn')
+            .addEventListener('click', function () {
+                goToLesson(getLessonByDirection(-1));
+            });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function (event) {
+
+            const tagName = event.target.tagName.toLowerCase();
+
+            if (
+                tagName === 'input' ||
+                tagName === 'textarea' ||
+                event.target.isContentEditable
+            ) {
+                return;
+            }
+
+            const duration = player.duration();
+            const currentTime = player.currentTime();
+
+            switch (event.key) {
+
+                case 'ArrowRight':
+                case 'l':
+                case 'L':
+                    event.preventDefault();
+
+                    if (Number.isFinite(duration)) {
+                        player.currentTime(
+                            Math.min(duration, currentTime + 5)
+                        );
+                    }
+                    break;
+
+                case 'ArrowLeft':
+                case 'j':
+                case 'J':
+                    event.preventDefault();
+
+                    player.currentTime(
+                        Math.max(0, currentTime - 5)
+                    );
+                    break;
+
+                case 'ArrowUp':
+                    event.preventDefault();
+                    player.volume(Math.min(1, player.volume() + 0.1));
+                    break;
+
+                case 'ArrowDown':
+                    event.preventDefault();
+                    player.volume(Math.max(0, player.volume() - 0.1));
+                    break;
+
+                case ' ':
+                case 'k':
+                case 'K':
+                    event.preventDefault();
+
+                    if (player.paused()) {
+                        player.play();
+                    } else {
+                        player.pause();
+                    }
+                    break;
+
+                case 'm':
+                case 'M':
+                    player.muted(!player.muted());
+                    break;
+
+                case 'f':
+                case 'F':
+                    if (player.isFullscreen()) {
+                        player.exitFullscreen();
+                    } else {
+                        player.requestFullscreen();
+                    }
+                    break;
+            }
+        });
+
+        // Load first lesson automatically
+        const firstLesson = document.querySelector('.lesson-item');
+
+        if (firstLesson) {
+            loadLesson(firstLesson);
+        }
+
+    </script>
+}

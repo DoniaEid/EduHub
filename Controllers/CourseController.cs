@@ -1,16 +1,22 @@
-﻿namespace EduHub.Controllers
+﻿
+
+namespace EduHub.Controllers
 {
     public class CourseController : Controller
     {
-        private readonly EduHubDbContext _context;
+        private readonly CourseBL _courseBL;
 
-        public CourseController(EduHubDbContext context)
+        public CourseController(CourseBL courseBL)
         {
-            _context = context;
+            _courseBL = courseBL;
         }
 
+        // Add Review
         [HttpPost]
-        public async Task<IActionResult> AddReview(int CourseId, int Rating, string Comment)
+        public async Task<IActionResult> AddReview(
+            int CourseId,
+            int Rating,
+            string Comment)
         {
             if (!User.Identity.IsAuthenticated)
             {
@@ -19,67 +25,103 @@
 
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            var studentProfile = await _context.Set<EduHub.Models.IdenityUser.StudentProfile>()
-                                              .FirstOrDefaultAsync(s => s.UserId == userId);
-            if (studentProfile == null)
-            {
-                return BadRequest("Only students can leave a review.");
-            }
+            if (string.IsNullOrEmpty(userId))
+                return Unauthorized();
 
-            var hasEnrolled = await _context.Set<EduHub.Models.CourseEnrollment>()
-                                            .AnyAsync(e => e.CourseId == CourseId && e.StudentId == studentProfile.Id);
+            var result = await _courseBL.AddReviewAsync(
+                CourseId,
+                userId,
+                Rating,
+                Comment
+            );
 
-            if (!hasEnrolled)
-            {
-                return BadRequest("You must enroll in this course before leaving a review.");
-            }
-
-            var review = new EduHub.Models.ReviewCourse
-            {
-                CourseId = CourseId,
-                StudentId = studentProfile.Id,
-                Rating = Rating,
-                Comment = Comment,
-                CreatedAt = DateTime.Now
-            };
-
-            _context.Set<EduHub.Models.ReviewCourse>().Add(review);
-            await _context.SaveChangesAsync();
+            if (!result)
+                return BadRequest("Only enrolled students can leave a review.");
 
             return RedirectToAction(nameof(Details), new { id = CourseId });
         }
 
+
+        // Course Details
         public async Task<IActionResult> Details(int id)
         {
-            var course = await _context.Courses
-                .Include(c => c.Instructor).ThenInclude(i => i.User)
-                .Include(c => c.Sections).ThenInclude(s => s.Lessons)
-                .Include(c => c.LearningOutcome)
-                .Include(c => c.CourseReviews).ThenInclude(r => r.Student).ThenInclude(s => s.User) 
-                .FirstOrDefaultAsync(m => m.Id == id);
+            var course = await _courseBL.GetCourseDetailsAsync(id);
 
             if (course == null)
-            {
                 return NotFound();
-            }
 
             bool isEnrolled = false;
+
             if (User.Identity.IsAuthenticated)
             {
                 var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                var student = await _context.Set<EduHub.Models.IdenityUser.StudentProfile>()
-                                            .FirstOrDefaultAsync(s => s.UserId == userId);
-                if (student != null)
+
+                if (!string.IsNullOrEmpty(userId))
                 {
-                    isEnrolled = await _context.Set<EduHub.Models.CourseEnrollment>()
-                                               .AnyAsync(e => e.CourseId == id && e.StudentId == student.Id);
+                    isEnrolled = await _courseBL.IsStudentEnrolledAsync(
+                        id,
+                        userId
+                    );
                 }
             }
 
             ViewBag.IsEnrolled = isEnrolled;
-            
 
             return View(course);
+        }
+
+
+        // Course Player
+        public async Task<IActionResult> CoursePlayer(int id)
+        {
+            if (!User.Identity.IsAuthenticated)
+                return RedirectToAction("Login", "Account");
+
+            var model = await _courseBL.ContainCourse(id, User);
+
+            if (model == null || model.EnrollmentId == 0)
+                return Forbid();
+            model.CourseId = id;
+            model.CourseTitle = (await _courseBL.GetCourseDetailsAsync(id))?.Title ?? "Course Content";
+            return View(model);
+        }
+
+
+        // Update Lesson Progress
+        [HttpPost]
+        public async Task<IActionResult> UpdateLessonProgress(
+            UpdateLessonProgressViewModel model)
+        {
+            if (!User.Identity.IsAuthenticated)
+                return Unauthorized();
+
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            try
+            {
+                // Save lesson progress
+                var result = await _courseBL.UpdateLessonProgressAsync(
+                    model,
+                    User
+                );
+
+                // Get updated course progress
+                var courseProgress = await _courseBL.GetCourseProgressAsync(
+                    model.EnrollmentId
+                );
+
+                return Json(new
+                {
+                    success = true,
+                    lessonProgressId = result,
+                    courseProgress = courseProgress
+                });
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Forbid();
+            }
         }
     }
 }
