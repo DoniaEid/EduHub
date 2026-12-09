@@ -1,6 +1,4 @@
-﻿
-
-namespace EduHub.ViewComponents
+﻿namespace EduHub.ViewComponents
 {
     public class CategoriesViewComponent : ViewComponent
     {

@@ -1,0 +1,14 @@
+﻿@model List<Category>
+
+<ul class="list-unstyled ed-footer-categories">
+    @foreach (var category in Model)
+    {
+        <li>
+            <a asp-controller="Courses"
+               asp-action="Course"
+               asp-route-Category="@category.Name">
+                @category.Name
+            </a>
+        </li>
+    }
+</ul>
