@@ -381,13 +381,6 @@ Potential improvements that could extend EduHub's capabilities include:
 
 ---
 
-## 👩‍💻 Author
-
-**Donia Eid**
-
-[![GitHub](https://img.shields.io/badge/GitHub-DoniaEid-181717?style=for-the-badge&logo=github)](https://github.com/DoniaEid)
-
----
 
 <p align="center">
   <strong>EduHub</strong>
