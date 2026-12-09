@@ -46,7 +46,7 @@
                                     <div class="progress-bar bg-success" role="progressbar" style="width: @progress%;" aria-valuenow="@progress" aria-valuemin="0" aria-valuemax="100"></div>
                                 </div>
 
-                                <a href="/Learning/Watch/@course.Id" class="btn btn-primary w-100 fw-bold" style="background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 45%, #06b6d4 100%); border: none; border-radius: 8px;">
+                                <a asp-controller="Course" asp-action="CoursePlayer" asp-route-id="@course.Id" class="btn btn-primary w-100 fw-bold" style="background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 45%, #06b6d4 100%); border: none; border-radius: 8px;">
                                     <i class="bi bi-play-fill"></i> Continue Learning
                                 </a>
                             </div>

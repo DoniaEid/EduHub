@@ -112,9 +112,6 @@ namespace EduHub.BusinessLogic
 
 
 
-
-
-
         public async Task<int> UpdateLessonProgressAsync(
             UpdateLessonProgressViewModel model,
             ClaimsPrincipal user)
@@ -152,7 +149,6 @@ namespace EduHub.BusinessLogic
             if (!lessonIds.Contains(model.LessonId))
                 throw new UnauthorizedAccessException();
 
-            // Keep incoming values within valid limits
             var incomingPercentage = Math.Clamp(model.ProgressPercentage, 0, 100);
             var incomingWatchedSeconds = Math.Max(0, model.WatchedSeconds);
 
@@ -163,18 +159,14 @@ namespace EduHub.BusinessLogic
 
             if (lesson != null)
             {
-                lesson.ProgressPercentage = Math.Max(
-                    lesson.ProgressPercentage,
-                    incomingPercentage
-                );
-
-                lesson.WatchedSeconds = Math.Max(
-                    lesson.WatchedSeconds,
-                    incomingWatchedSeconds
-                );
+                if (!lesson.IsCompleted)
+                {
+                    lesson.WatchedSeconds = incomingWatchedSeconds;
+                    lesson.ProgressPercentage = incomingPercentage;
+                    lesson.IsCompleted = incomingPercentage >= 100;
+                }
 
                 lesson.LastWatchedAt = DateTime.Now;
-                lesson.IsCompleted = lesson.ProgressPercentage >= 100;
             }
             else
             {
@@ -190,7 +182,6 @@ namespace EduHub.BusinessLogic
 
                 _context.LessonProgress.Add(lesson);
             }
-
             await _context.SaveChangesAsync();
 
             var progressByLesson = await _context.LessonProgress
