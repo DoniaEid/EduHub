@@ -16,6 +16,8 @@ namespace EduHub.ApplicationDBContext
 
         public DbSet<StudentProfile> StudentProfiles { get; set; }
         public DbSet<LessonProgress> LessonProgress { get; set; }
+        public DbSet<Notes> Notes { get; set; }
+        public DbSet<CourseAnnouncement> CourseAnnouncements { get; set; }
 
         public DbSet<Lesson> Lesson{ get; set; }
         public EduHubDbContext(
@@ -69,6 +71,19 @@ namespace EduHub.ApplicationDBContext
                         .IsUnique();
             modelBuilder.Entity<CourseEnrollment>()
              .ToTable("CourseEnrollments", "dbo");
+
+            modelBuilder.Entity<Notes>()
+                .HasOne(n => n.Student)
+                .WithMany(s => s.Notes)
+                .HasForeignKey(n => n.StudentId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<CourseAnnouncement>()
+                .HasOne(ca => ca.Lesson)
+                .WithMany(l => l.CourseAnnouncements)
+                .HasForeignKey(ca => ca.LessonId)
+                .OnDelete(DeleteBehavior.NoAction);
+
         }
 
 

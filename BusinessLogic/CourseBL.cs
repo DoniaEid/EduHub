@@ -1,16 +1,22 @@
 ﻿
+using EduHub.Models;
+using EduHub.ViewModels;
+using Microsoft.EntityFrameworkCore;
+using System.Security.Claims;
 
 namespace EduHub.BusinessLogic
 {
     public class CourseBL
     {
-
         private readonly EduHub.ApplicationDBContext.EduHubDbContext _context;
 
         public CourseBL(EduHub.ApplicationDBContext.EduHubDbContext context)
         {
             _context = context;
         }
+
+        // ================= ADD REVIEW =================
+
         public async Task<bool> AddReviewAsync(
             int courseId,
             string userId,
@@ -40,10 +46,14 @@ namespace EduHub.BusinessLogic
             };
 
             _context.Set<ReviewCourse>().Add(review);
+
             await _context.SaveChangesAsync();
 
             return true;
         }
+
+
+        // ================= GET COURSE DETAILS =================
 
         public async Task<Course?> GetCourseDetailsAsync(int id)
         {
@@ -59,6 +69,9 @@ namespace EduHub.BusinessLogic
                 .FirstOrDefaultAsync(c => c.Id == id);
         }
 
+
+        // ================= CHECK ENROLLMENT =================
+
         public async Task<bool> IsStudentEnrolledAsync(int courseId, string userId)
         {
             var student = await _context.Set<StudentProfile>()
@@ -71,46 +84,78 @@ namespace EduHub.BusinessLogic
                 .AnyAsync(e => e.CourseId == courseId &&
                                e.StudentId == student.Id);
         }
-        public async Task<CoursePlayerViewModel> ContainCourse(int id, ClaimsPrincipal user)
-        {
-            CoursePlayerViewModel coursePlayerViewModel = new CoursePlayerViewModel();
 
-            coursePlayerViewModel.EnrollmentId = await GetEnrollmentIdAsync(id, user);
+
+        // ================= CONTAIN COURSE =================
+
+        public async Task<CoursePlayerViewModel> ContainCourse(
+            int id,
+            ClaimsPrincipal user)
+        {
+            var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(userId))
+                throw new UnauthorizedAccessException();
+
+            CoursePlayerViewModel coursePlayerViewModel =
+                new CoursePlayerViewModel();
+
+            coursePlayerViewModel.EnrollmentId =
+                await GetEnrollmentIdAsync(id, user);
 
             coursePlayerViewModel.Sections = await _context.Section
                 .Where(x => x.CourseId == id)
+
                 .Include(x => x.Lessons)
                     .ThenInclude(x => x.LessonProgresses
-                        .Where(lp => lp.EnrollmentId == coursePlayerViewModel.EnrollmentId))
+                        .Where(lp => lp.EnrollmentId ==
+                                     coursePlayerViewModel.EnrollmentId))
+
+                .Include(x => x.Lessons)
+                    .ThenInclude(x => x.Notes
+                        .Where(n => n.Student.UserId == userId))
+
                 .ToListAsync();
 
-            coursePlayerViewModel.PercentageCompleted = await _context.CourseEnrollments
-                .Where(e => e.Id == coursePlayerViewModel.EnrollmentId)
-
-                .Select(e => e.ProgressPercentage)
-
-                .FirstOrDefaultAsync();
+            coursePlayerViewModel.PercentageCompleted =
+                await _context.CourseEnrollments
+                    .Where(e => e.Id ==
+                                coursePlayerViewModel.EnrollmentId)
+                    .Select(e => e.ProgressPercentage)
+                    .FirstOrDefaultAsync();
 
             return coursePlayerViewModel;
         }
 
 
-        public async Task<int> GetEnrollmentIdAsync(int id, ClaimsPrincipal user)
+        // ================= GET ENROLLMENT ID =================
+
+        public async Task<int> GetEnrollmentIdAsync(
+            int id,
+            ClaimsPrincipal user)
         {
             var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(userId))
+                throw new UnauthorizedAccessException();
 
             var studentId = await _context.StudentProfiles
                 .Where(s => s.UserId == userId)
                 .Select(s => s.Id)
                 .FirstOrDefaultAsync();
 
+            if (studentId == 0)
+                throw new UnauthorizedAccessException();
+
             return await _context.CourseEnrollments
-                .Where(x => x.CourseId == id && x.StudentId == studentId)
+                .Where(x => x.CourseId == id &&
+                            x.StudentId == studentId)
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync();
         }
 
 
+        // ================= UPDATE LESSON PROGRESS =================
 
         public async Task<int> UpdateLessonProgressAsync(
             UpdateLessonProgressViewModel model,
@@ -149,8 +194,11 @@ namespace EduHub.BusinessLogic
             if (!lessonIds.Contains(model.LessonId))
                 throw new UnauthorizedAccessException();
 
-            var incomingPercentage = Math.Clamp(model.ProgressPercentage, 0, 100);
-            var incomingWatchedSeconds = Math.Max(0, model.WatchedSeconds);
+            var incomingPercentage =
+                Math.Clamp(model.ProgressPercentage, 0, 100);
+
+            var incomingWatchedSeconds =
+                Math.Max(0, model.WatchedSeconds);
 
             var lesson = await _context.LessonProgress
                 .FirstOrDefaultAsync(x =>
@@ -182,6 +230,7 @@ namespace EduHub.BusinessLogic
 
                 _context.LessonProgress.Add(lesson);
             }
+
             await _context.SaveChangesAsync();
 
             var progressByLesson = await _context.LessonProgress
@@ -203,7 +252,8 @@ namespace EduHub.BusinessLogic
 
             foreach (var lessonId in lessonIds)
             {
-                if (progressByLesson.TryGetValue(lessonId, out var progress))
+                if (progressByLesson.TryGetValue(
+                    lessonId, out var progress))
                 {
                     totalProgress += Math.Clamp(progress, 0, 100);
                 }
@@ -211,13 +261,19 @@ namespace EduHub.BusinessLogic
 
             enroll.ProgressPercentage = lessonIds.Count == 0
                 ? 0
-                : Math.Clamp(totalProgress / lessonIds.Count, 0, 100);
+                : Math.Clamp(
+                    totalProgress / lessonIds.Count,
+                    0,
+                    100
+                );
 
             await _context.SaveChangesAsync();
 
             return lesson.Id;
         }
 
+
+        // ================= GET COURSE PROGRESS =================
 
         public async Task<double> GetCourseProgressAsync(int enrollmentId)
         {
@@ -230,8 +286,138 @@ namespace EduHub.BusinessLogic
         }
 
 
+        // =====================================================
+        //                       NOTES
+        // =====================================================
 
 
+        // ================= ADD NOTE =================
+
+        public async Task<Notes?> AddNote(
+            int lessonId,
+            string noteContent,
+            ClaimsPrincipal user)
+        {
+            var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(userId))
+                throw new UnauthorizedAccessException();
+
+            var studentId = await _context.StudentProfiles
+                .Where(s => s.UserId == userId)
+                .Select(s => s.Id)
+                .FirstOrDefaultAsync();
+
+            if (studentId == 0)
+                throw new UnauthorizedAccessException();
+
+            var lessonExists = await _context.Lesson
+                .AnyAsync(l => l.Id == lessonId);
+
+            if (!lessonExists)
+                return null;
+
+            var newNote = new Notes
+            {
+                LessonId = lessonId,
+                StudentId = studentId,
+                NoteContent = noteContent,
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _context.Notes.Add(newNote);
+
+            await _context.SaveChangesAsync();
+
+            return newNote;
+        }
+
+
+
+        public async Task<bool> EditNote(
+            int noteId,
+            string newText,
+            ClaimsPrincipal user)
+        {
+            var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(userId))
+                throw new UnauthorizedAccessException();
+
+            var studentId = await _context.StudentProfiles
+                .Where(s => s.UserId == userId)
+                .Select(s => s.Id)
+                .FirstOrDefaultAsync();
+
+            if (studentId == 0)
+                throw new UnauthorizedAccessException();
+
+            // Only the owner can edit the note
+            var note = await _context.Notes
+                .FirstOrDefaultAsync(n =>
+                    n.Id == noteId &&
+                    n.StudentId == studentId);
+
+            if (note == null)
+                return false;
+
+            note.NoteContent = newText;
+            note.UpdatedAt = DateTime.UtcNow;
+
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+
+        public async Task<bool> DeleteNote(
+            int noteId,
+            ClaimsPrincipal user)
+        {
+            var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrEmpty(userId))
+                throw new UnauthorizedAccessException();
+
+            var studentId = await _context.StudentProfiles
+                .Where(s => s.UserId == userId)
+                .Select(s => s.Id)
+                .FirstOrDefaultAsync();
+
+            if (studentId == 0)
+                throw new UnauthorizedAccessException();
+
+            var note = await _context.Notes
+                .FirstOrDefaultAsync(n =>
+                    n.Id == noteId &&
+                    n.StudentId == studentId);
+
+            if (note == null)
+                return false;
+
+            _context.Notes.Remove(note);
+
+            await _context.SaveChangesAsync();
+
+            return true;
+        }
+
+
+        public object GetAnnouncements(int lessonId)
+        {
+            return _context.CourseAnnouncements
+                .AsNoTracking()
+                .Where(a => a.LessonId== lessonId)
+                .OrderByDescending(a => a.CreatedAt)
+                .Select(a => new
+                {
+                    a.Title,
+                    a.Description,
+                    a.CreatedAt,
+                    a.FileUrl
+                })
+                .ToList();
+        }
 
     }
 }

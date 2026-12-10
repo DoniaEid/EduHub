@@ -34,6 +34,7 @@ namespace EduHub.BusinessLogic
                                 discountedPrice = c.DiscountPrice,
                                 Isfree = c.IsFree,
                                 ImageUrl = c.ImageUrl
+
                             });
         }
 

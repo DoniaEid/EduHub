@@ -20,7 +20,7 @@
         public List<Course> Courses { get; set; } //one to many
 
 
-
+        public List<CourseAnnouncement> CourseAnnouncements { get; set; } 
 
 
 

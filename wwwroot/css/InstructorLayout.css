@@ -27,7 +27,6 @@ body {
     width: 100vw;
 }
 
-/* Sidebar Styles */
 .sidebar {
     width: 260px;
     background: var(--card-bg);

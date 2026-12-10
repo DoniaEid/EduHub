@@ -1,4 +1,5 @@
-﻿@model EduHub.ViewModels.CoursePlayerViewModel
+﻿
+@model EduHub.ViewModels.CoursePlayerViewModel
 
 @{
     ViewData["Title"] = "Course Player";
@@ -58,41 +59,145 @@
             </div>
 
             <nav class="tabs">
-                <button type="button" class="active" data-tab="overview">Overview</button>
-                <button type="button" data-tab="notes">Notes</button>
-                <button type="button" data-tab="qa">Q&A</button>
-                <button type="button" data-tab="announcements">Announcements</button>
+                <button type="button" id="Overview" class="active" data-tab="overview">Overview</button>
+                <button type="button" id="Notes" data-tab="notes">Notes</button>
+                <button type="button" id="QA" data-tab="qa">Q&A</button>
+                <button type="button" id="Announcements" data-tab="announcements">Announcements</button>
             </nav>
 
-            <section class="tab-panel" id="overview">
-                <p id="lessonDesc"></p>
-            </section>
+            <!-- Overview -->
+            <section class="tab-panel overview-panel" id="overview">
 
-            <section class="tab-panel" id="notes" hidden>
-                <div class="input-row">
-                    <textarea id="noteInput" rows="2"
-                              placeholder="Write a note at the current time"></textarea>
-                    <button type="button" id="addNoteBtn" class="btn-main">Save note</button>
+                <div class="overview-content">
+
+                    <div class="overview-heading">
+                        <div class="overview-icon">
+                            <i class="fa-regular fa-file-lines"></i>
+                        </div>
+
+                        <div>
+                            <h3>About this lesson</h3>
+                        </div>
+                    </div>
+
+                    <div class="overview-divider"></div>
+
+                    <p id="lessonDesc" class="lesson-description">
+                        Select a lesson to view its description.
+                    </p>
+
                 </div>
-                <ul id="notesList" class="item-list"></ul>
+
             </section>
 
+            <!-- Notes -->
+            <section class="tab-panel notes-panel" id="notes" hidden>
+
+                <div class="notes-header">
+                    <div>
+                        <h3>My Notes</h3>
+                        <p>Save important points while watching the lesson.</p>
+                    </div>
+
+                    <span class="notes-icon">
+                        <i class="fa-regular fa-note-sticky"></i>
+                    </span>
+                </div>
+
+                <form id="noteForm" class="note-editor">
+
+                    <textarea id="noteInput"
+                              name="NoteContent"
+                              rows="3"
+                              placeholder="Write your notes here..."
+                              required></textarea>
+
+                    <div class="note-editor-footer">
+
+                        <button type="submit" id="addNoteBtn" class="btn-main">
+                            <i class="fa-solid fa-plus"></i>
+                            Save note
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <div class="saved-notes">
+
+                    <h4>Saved notes</h4>
+
+                    <ul id="notesList" class="item-list">
+
+                        @foreach (var section in Model.Sections)
+                        {
+                            foreach (var lesson in section.Lessons)
+                            {
+                                foreach (var note in lesson.Notes)
+                                {
+                                    <li class="note-item" data-note-id="@note.Id">
+
+                                        <div class="note-content">
+                                            <p class="note-text">@note.NoteContent</p>
+                                            <small>@note.CreatedAt.ToString("g")</small>
+                                        </div>
+
+                                        <button type="button" class="edit-note-btn">
+                                            <i class="fa-solid fa-pen"></i>
+                                        </button>
+
+                                        <button type="button" class="delete-note-btn">
+                                            <i class="fa-solid fa-trash"></i>
+                                        </button>
+
+                                    </li>
+                                }
+                            }
+                        }
+
+                    </ul>
+
+                </div>
+
+            </section>
+
+            <!-- Q&A -->
             <section class="tab-panel" id="qa" hidden>
-                <div class="input-row">
-                    <textarea id="questionInput" rows="2"
-                              placeholder="Ask the instructor a question"></textarea>
-                    <button type="button" id="askBtn" class="btn-main">Post question</button>
-                </div>
-                <ul id="questionsList" class="item-list"></ul>
-            </section>
 
+                <div class="input-row">
+                    <textarea id="questionInput"
+                              rows="2"
+                              placeholder="Ask the instructor a question"></textarea>
+
+                    <button type="button" id="askBtn" class="btn-main">
+                        Post question
+                    </button>
+                </div>
+
+                <ul id="questionsList" class="item-list"></ul>
+
+            </section>
             <section class="tab-panel" id="announcements" hidden>
-                <p>No announcements yet.</p>
+
+
+                
+
+                <div class="announcements-container" id="announcementsContainer">
+
+                    <div class="announcement-empty">
+                        <i class="fa-solid fa-bell"></i>
+                        <h3>No announcements yet</h3>
+                        <p>There are no announcements for this lesson currently.</p>
+                    </div>
+
+                </div>
+
             </section>
 
         </main>
 
         <aside class="curriculum">
+
             <h3>Course content</h3>
 
             <div id="sectionsList">
@@ -101,9 +206,13 @@
                 {
                     <div class="curriculum-section">
 
-                        <button type="button" class="section-header" aria-expanded="false">
+                        <button type="button"
+                                class="section-header"
+                                aria-expanded="false">
+
                             <span>@s.Title</span>
                             <span class="arrow">⌄</span>
+
                         </button>
 
                         <div class="section-lessons">
@@ -135,7 +244,10 @@
                                     <span class="arrow"></span>
 
                                     <span class="lesson-info">
-                                        <span class="lesson-title">@lesson.Title</span>
+
+                                        <span class="lesson-title">
+                                            @lesson.Title
+                                        </span>
 
                                         <span class="lesson-duration">
                                             @($"{Math.Floor(lesson.DurationInSeconds / 60)} min")
@@ -152,29 +264,36 @@
                                         <span class="lesson-progress-text">
                                             @($"{percentage:F0}%")
                                         </span>
+
                                     </span>
 
                                 </button>
                             }
 
                         </div>
+
                     </div>
                 }
 
             </div>
+
         </aside>
 
     </div>
 
     <div id="courseToast" class="course-toast">
+
         <span class="toast-icon">✓</span>
+
         <div>
             <strong>Congratulations!</strong>
             <p>You completed the course successfully.</p>
         </div>
+
     </div>
 
 </div>
+
 
 @section Scripts {
 
@@ -206,7 +325,13 @@
         let lessonLoadId = 0;
         let toastTimer;
 
-        // Show course completion message
+        // Current selected lesson
+        let currentLessonId = null;
+
+        // Prevent old AJAX responses from replacing newer results
+        let announcementRequestId = 0;
+
+
         function showCourseCompletionToast() {
 
             const toast = document.getElementById('courseToast');
@@ -221,7 +346,7 @@
             }, 4000);
         }
 
-        // Open and close curriculum sections
+
         document.querySelectorAll('.section-header').forEach(button => {
 
             button.addEventListener('click', function () {
@@ -234,12 +359,12 @@
                     'aria-expanded',
                     section.classList.contains('open')
                 );
+
             });
+
         });
 
-        // Update lesson progress bar
-        // Progress can increase or decrease normally.
-        // Once it reaches 100%, it stays at 100%.
+
         function updateLessonBar(lessonElement, percentage) {
 
             percentage = Math.min(100, Math.max(0, percentage));
@@ -264,9 +389,10 @@
             if (text) {
                 text.textContent = `${Math.round(percentage)}%`;
             }
+
         }
 
-        // Save lesson progress
+
         function saveLessonProgress(forcePercentage = null) {
 
             if (isRestoringPosition) return null;
@@ -320,6 +446,7 @@
 
                     document.getElementById('progressText').textContent =
                         `${Math.round(courseProgress)}%`;
+
                 }
 
             }).fail(function (xhr) {
@@ -327,10 +454,14 @@
                 console.error('Error saving progress:', xhr.responseText);
 
             });
+
         }
 
-        // Load lesson and restore saved playback position
+
         function loadLesson(lessonElement) {
+
+            // Update current lesson ID whenever a lesson is selected
+            currentLessonId = Number(lessonElement.dataset.lessonId);
 
             const fileName = lessonElement.dataset.videoUrl;
 
@@ -356,6 +487,7 @@
             document.getElementById('lessonDesc').textContent =
                 lessonElement.dataset.description || '';
 
+            // Update active lesson
             document.querySelectorAll('.lesson-item').forEach(item => {
                 item.classList.remove('active');
             });
@@ -371,6 +503,7 @@
 
                 section.querySelector('.section-header')
                     .setAttribute('aria-expanded', 'true');
+
             }
 
             isRestoringPosition = true;
@@ -423,9 +556,10 @@
                 player.currentTime(resumeTime);
 
             });
+
         }
 
-        // Select lesson
+
         document.querySelectorAll('.lesson-item').forEach(button => {
 
             button.addEventListener('click', function () {
@@ -447,13 +581,16 @@
 
                         return;
                     }
+
                 }
 
                 loadLesson(selectedLesson);
+
             });
+
         });
 
-        // Update progress while playing
+
         player.on('timeupdate', function () {
 
             if (isRestoringPosition) return;
@@ -478,9 +615,10 @@
             );
 
             updateLessonBar(activeLesson, percentage);
+
         });
 
-        // Save every 10 seconds
+
         setInterval(function () {
 
             if (!isRestoringPosition &&
@@ -488,11 +626,12 @@
                 !player.ended()) {
 
                 saveLessonProgress();
+
             }
 
         }, 10000);
 
-        // Save on pause
+
         player.on('pause', function () {
 
             if (isRestoringPosition) return;
@@ -500,9 +639,10 @@
             if (!player.ended()) {
                 saveLessonProgress();
             }
+
         });
 
-        // Get next or previous lesson
+
         function getLessonByDirection(direction) {
 
             const activeLesson =
@@ -519,9 +659,10 @@
             const currentIndex = allLessons.indexOf(activeLesson);
 
             return allLessons[currentIndex + direction] || null;
+
         }
 
-        // Navigate to another lesson
+
         function goToLesson(nextLesson) {
 
             if (!nextLesson) return;
@@ -541,12 +682,14 @@
 
                     return;
                 }
+
             }
 
             loadLesson(nextLesson);
+
         }
 
-        // Automatically move to next lesson when video ends
+
         player.on('ended', function () {
 
             if (isRestoringPosition) return;
@@ -573,10 +716,12 @@
                 } else {
                     showCourseCompletionToast();
                 }
+
             });
+
         });
 
-        // Mark lesson as complete
+
         document.getElementById('completeBtn')
             .addEventListener('click', function () {
 
@@ -613,23 +758,26 @@
                         } else {
                             showCourseCompletionToast();
                         }
+
                     });
+
                 }
+
             });
 
-        // Next lesson button
+
         document.getElementById('nextBtn')
             .addEventListener('click', function () {
                 goToLesson(getLessonByDirection(1));
             });
 
-        // Previous lesson button
+
         document.getElementById('prevBtn')
             .addEventListener('click', function () {
                 goToLesson(getLessonByDirection(-1));
             });
 
-        // Keyboard shortcuts
+
         document.addEventListener('keydown', function (event) {
 
             const tagName = event.target.tagName.toLowerCase();
@@ -704,15 +852,476 @@
                         player.requestFullscreen();
                     }
                     break;
+
             }
+
         });
 
-        // Load first lesson automatically
+
+        // Load the first lesson automatically
         const firstLesson = document.querySelector('.lesson-item');
 
         if (firstLesson) {
             loadLesson(firstLesson);
         }
 
+
+        // Tabs navigation
+        document.querySelectorAll('.tabs button').forEach(button => {
+
+            button.addEventListener('click', function () {
+
+                document.querySelectorAll('.tabs button')
+                    .forEach(tab => tab.classList.remove('active'));
+
+                document.querySelectorAll('.tab-panel')
+                    .forEach(panel => panel.hidden = true);
+
+                this.classList.add('active');
+
+                const target = this.dataset.tab;
+
+                document.getElementById(target).hidden = false;
+
+            });
+
+        });
+
+
+        // Notes: Add note
+        $("#noteForm").on("submit", function (e) {
+
+            e.preventDefault();
+
+            let noteText = $("#noteInput").val().trim();
+
+            let activeLesson = $(".lesson-item.active");
+
+            if (!activeLesson.length) {
+                alert("Please select a lesson first.");
+                return;
+            }
+
+            if (!noteText) {
+                alert("Please write your note first.");
+                return;
+            }
+
+            let lessonId = activeLesson.data("lesson-id");
+
+            $("#addNoteBtn").prop("disabled", true);
+
+            $.ajax({
+
+                url: '@Url.Action("AddNote", "Course")',
+                type: 'POST',
+
+                data: {
+                    lessonId: lessonId,
+                    noteContent: noteText
+                },
+
+                success: function (response) {
+
+                    if (response.success) {
+
+                        let noteItem = $("<li>")
+                            .addClass("note-item")
+                            .attr("data-note-id", response.noteId);
+
+                        let content = $("<div>")
+                            .addClass("note-content");
+
+                        $("<p>")
+                            .addClass("note-text")
+                            .text(response.noteContent)
+                            .appendTo(content);
+
+                        $("<small>")
+                            .text(response.createdAt)
+                            .appendTo(content);
+
+                        let editButton = $("<button>")
+                            .attr("type", "button")
+                            .addClass("edit-note-btn")
+                            .html('<i class="fa-solid fa-pen"></i>');
+
+                        let deleteButton = $("<button>")
+                            .attr("type", "button")
+                            .addClass("delete-note-btn")
+                            .html('<i class="fa-solid fa-trash"></i>');
+
+                        noteItem.append(content, editButton, deleteButton);
+
+                        $("#notesList").append(noteItem);
+
+                        $("#noteInput").val("");
+
+                    } else {
+
+                        alert(response.message);
+
+                    }
+
+                },
+
+                error: function () {
+                    alert("Failed to add note.");
+                },
+
+                complete: function () {
+                    $("#addNoteBtn").prop("disabled", false);
+                }
+
+            });
+
+        });
+
+
+        // Notes: Edit button
+        $(document).on("click", ".edit-note-btn", function () {
+
+            let noteItem = $(this).closest(".note-item");
+            let noteContent = noteItem.find(".note-content");
+
+            let oldText = noteContent.find(".note-text").text();
+            let oldDate = noteContent.find("small").text();
+
+            noteItem.data("old-text", oldText);
+            noteItem.data("old-date", oldDate);
+
+            noteContent.empty();
+
+            let textarea = $("<textarea>")
+                .addClass("edit-note-input")
+                .val(oldText);
+
+            let saveButton = $("<button>")
+                .attr("type", "button")
+                .addClass("save-note-btn")
+                .text("Save");
+
+            let cancelButton = $("<button>")
+                .attr("type", "button")
+                .addClass("cancel-note-btn")
+                .text("Cancel");
+
+            noteContent.append(textarea, saveButton, cancelButton);
+
+        });
+
+
+        // Notes: Save edited note
+        $(document).on("click", ".save-note-btn", function () {
+
+            let noteItem = $(this).closest(".note-item");
+
+            let noteId = noteItem.data("note-id");
+
+            let newText = noteItem
+                .find(".edit-note-input")
+                .val()
+                .trim();
+
+            let oldDate = noteItem.data("old-date");
+
+            if (!newText) {
+                alert("Note cannot be empty.");
+                return;
+            }
+
+            let saveButton = $(this);
+
+            saveButton.prop("disabled", true);
+
+            $.ajax({
+
+                url: '@Url.Action("EditNote", "Course")',
+                type: 'POST',
+
+                data: {
+                    noteId: noteId,
+                    newText: newText
+                },
+
+                success: function (response) {
+
+                    if (response.success) {
+
+                        let content = noteItem.find(".note-content");
+
+                        content.empty();
+
+                        $("<p>")
+                            .addClass("note-text")
+                            .text(newText)
+                            .appendTo(content);
+
+                        $("<small>")
+                            .text(oldDate)
+                            .appendTo(content);
+
+                    } else {
+
+                        alert(response.message);
+
+                    }
+
+                },
+
+                error: function () {
+                    alert("Failed to update note.");
+                },
+
+                complete: function () {
+                    saveButton.prop("disabled", false);
+                }
+
+            });
+
+        });
+
+
+        // Notes: Cancel editing
+        $(document).on("click", ".cancel-note-btn", function () {
+
+            let noteItem = $(this).closest(".note-item");
+
+            let content = noteItem.find(".note-content");
+
+            let oldText = noteItem.data("old-text");
+            let oldDate = noteItem.data("old-date");
+
+            content.empty();
+
+            $("<p>")
+                .addClass("note-text")
+                .text(oldText)
+                .appendTo(content);
+
+            $("<small>")
+                .text(oldDate)
+                .appendTo(content);
+
+        });
+
+
+        // Notes: Delete note
+        $(document).on("click", ".delete-note-btn", function () {
+
+            let noteItem = $(this).closest(".note-item");
+
+            let noteId = noteItem.data("note-id");
+
+            if (!confirm("Are you sure you want to delete this note?")) {
+                return;
+            }
+
+            let deleteButton = $(this);
+
+            deleteButton.prop("disabled", true);
+
+            $.ajax({
+
+                url: '@Url.Action("DeleteNote", "Course")',
+                type: 'POST',
+
+                data: {
+                    noteId: noteId
+                },
+
+                success: function (response) {
+
+                    if (response.success) {
+
+                        noteItem.remove();
+
+                    } else {
+
+                        alert(response.message);
+
+                    }
+
+                },
+
+                error: function () {
+                    alert("Failed to delete note.");
+                },
+
+                complete: function () {
+                    deleteButton.prop("disabled", false);
+                }
+
+            });
+
+        });
+
+
+        // Announcements: Load when clicking the Announcements tab
+        $("#Announcements").on("click", function () {
+
+            if (!currentLessonId) {
+                $("#announcementsContainer").html(`
+                    <div class="announcement-empty">
+                        <i class="fa-solid fa-bell"></i>
+                        <h3>Please select a lesson</h3>
+                        <p>Select a lesson first to view its announcements.</p>
+                    </div>
+                `);
+                return;
+            }
+
+            GetAnnouncement(currentLessonId);
+
+        });
+
+
+        // Announcements: Get announcements for selected lesson
+        function GetAnnouncement(lessonId) {
+
+            const container = $("#announcementsContainer");
+
+            const requestId = ++announcementRequestId;
+
+            container.html(`
+                <p class="no-announcements">
+                    <i class="fa-solid fa-spinner fa-spin"></i>
+                    Loading announcements...
+                </p>
+            `);
+
+            $.ajax({
+
+                url: '@Url.Action("GetAnnouncements", "Course")',
+                type: 'GET',
+                data: { lessonId: lessonId },
+
+                success: function (response) {
+
+                    // Ignore response if another request was sent later
+                    if (requestId !== announcementRequestId) return;
+
+                    container.empty();
+
+                    if (!response || response.length === 0) {
+
+                        container.html(`
+                            <div class="announcement-empty">
+                                <i class="fa-solid fa-bell"></i>
+                                <h3>No announcements yet</h3>
+                                <p>There are no announcements for this lesson currently.</p>
+                            </div>
+                        `);
+
+                        return;
+                    }
+
+                    response.forEach(function (announcement) {
+
+                        const title =
+                            announcement.title ?? announcement.Title ?? "Announcement";
+
+                        const description =
+                            announcement.description ?? announcement.Description;
+
+                        const createdAt =
+                            announcement.createdAt ?? announcement.CreatedAt;
+
+                        const fileUrl =
+                            announcement.fileUrl ?? announcement.FileUrl;
+
+                        const card = $("<div>").addClass("announcement-card");
+
+                        const info = $("<div>").addClass("announcement-info");
+
+                        $("<h3>").text(title).appendTo(info);
+
+                        if (description) {
+                            $("<p>").text(description).appendTo(info);
+                        }
+
+                        if (createdAt) {
+
+                            const date = new Date(createdAt);
+
+                            if (!isNaN(date.getTime())) {
+
+                                const dateText = date.toLocaleDateString("en-US", {
+                                    month: "short",
+                                    day: "2-digit",
+                                    year: "numeric"
+                                });
+
+                                const dateElement =
+                                    $("<span>").addClass("announcement-date");
+
+                                $("<i>")
+                                    .addClass("fa-regular fa-calendar")
+                                    .appendTo(dateElement);
+
+                                dateElement.append(
+                                    document.createTextNode(" " + dateText)
+                                );
+
+                                info.append(dateElement);
+                            }
+                        }
+                card.append(info);
+
+                if (fileUrl && /^(https?:\/\/|\/)/i.test(fileUrl)) {
+
+                    const fileActions = $("<div>")
+                        .addClass("announcement-actions");
+
+                    // View PDF
+                    const viewButton = $("<a>")
+                        .addClass("announcement-file view-pdf-btn")
+                        .attr("href", fileUrl)
+                        .attr("target", "_blank")
+                        .attr("rel", "noopener noreferrer")
+                        .html('<i class="fa-solid fa-eye"></i> View PDF');
+
+                    // Download PDF
+                    const downloadButton = $("<a>")
+                        .addClass("announcement-file download-pdf-btn")
+                        .attr("href", fileUrl)
+                        .attr("download", "")
+                        .html('<i class="fa-solid fa-download"></i> Download PDF');
+
+                    fileActions.append(viewButton, downloadButton);
+
+                    card.append(fileActions);
+                }
+
+                container.append(card);
+
+                });
+
+                },
+
+                error: function (xhr) {
+
+                    if (requestId !== announcementRequestId) return;
+
+                    console.error(
+                        "Error loading announcements:",
+                        xhr.responseText
+                    );
+
+                    container.html(`
+                        <div class="announcement-empty">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <h3>Unable to load announcements</h3>
+                            <p>Please try again later.</p>
+                        </div>
+                    `);
+
+                }
+
+            });
+
+        }
+
     </script>
 }
+

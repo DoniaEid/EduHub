@@ -36,7 +36,6 @@
             opacity: 1;
         }
 
-/* Image Wrap */
 .course-card-img-wrap {
     position: relative;
     aspect-ratio: 16 / 9;
@@ -56,7 +55,6 @@
     transform: scale(1.05);
 }
 
-/* Wishlist Button */
 .btn-card-wishlist {
     position: absolute;
     top: 10px;
@@ -146,7 +144,6 @@
     font-weight: 500;
 }
 
-/* Ratings */
 .rating-stars {
     display: flex;
     align-items: center;
@@ -172,7 +169,7 @@
     color: var(--ed-text-muted);
 }
 
-/* Meta */
+
 .course-card-meta {
     font-size: 0.74rem;
     color: var(--ed-text-muted);
@@ -188,7 +185,6 @@
         gap: 0.25rem;
     }
 
-/* Footer & Price */
 .course-card-footer {
     margin-top: auto;
     padding-top: 0.65rem;
@@ -227,7 +223,6 @@
         text-decoration: line-through;
     }
 
-/* Add Button */
 .btn-card-add {
     font-weight: 700;
     font-size: 0.75rem;

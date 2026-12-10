@@ -23,5 +23,10 @@
         public ICollection<LessonProgress> LessonProgresses { get; set; }
             = new List<LessonProgress>();
 
+
+
+        public ICollection<Notes> Notes { get; set; } = new List<Notes>();
+        public ICollection<CourseAnnouncement> CourseAnnouncements { get; set; } = new List<CourseAnnouncement>();
+
     }
 }

@@ -238,7 +238,6 @@ main {
         color: var(--text-muted);
     }
 
-/* فوق يمين */
 .hero-card-1 {
     top: 50px;
     right: -10px;
@@ -246,7 +245,6 @@ main {
     transform-origin: top right;
 }
 
-/* تحت شمال */
 .hero-card-2 {
     bottom: 45px;
     left: -10px;
@@ -255,9 +253,6 @@ main {
     animation-delay: -1.8s;
 }
 
-/* ==========================================================
-   Equal-height grid items
-   ========================================================== */
 
 #categoriesGrid > div,
 #featuredCoursesGrid > div,
@@ -292,7 +287,6 @@ main {
     will-change: transform;
 }
 
-    /* خط التدرج اللي بيظهر فوق الكارت */
     .category-card::before {
         content: "";
         position: absolute;
@@ -306,7 +300,6 @@ main {
         transition: transform .45s var(--ease-out);
     }
 
-    /* لمعة بتعدي على الكارت */
     .category-card::after {
         content: "";
         position: absolute;
@@ -376,9 +369,6 @@ main {
     color: var(--text-muted);
 }
 
-/* ==========================================================
-   Course Cards  (نفس الحركة)
-   ========================================================== */
 
 .course-card {
     transition: transform .35s var(--ease-out), box-shadow .35s var(--ease-out), border-color .35s ease;
@@ -390,9 +380,6 @@ main {
         box-shadow: var(--card-shadow-hover);
     }
 
-/* ==========================================================
-   Instructor Banner  (غامق + العنوان ظاهر)
-   ========================================================== */
 
 .instructor-banner {
     position: relative;
@@ -416,7 +403,6 @@ main {
         pointer-events: none;
     }
 
-    /* السبب في اختفاء العنوان: لونه كان غامق على خلفية غامقة */
     .instructor-banner :is(h1, h2, h3, h4) {
         color: #ffffff !important;
     }
@@ -460,9 +446,6 @@ main {
     animation: floatY 6s ease-in-out infinite;
 }
 
-/* ==========================================================
-   Testimonials
-   ========================================================== */
 
 .testimonial-card {
     height: 100%;
@@ -529,10 +512,6 @@ main {
     font-size: 12px;
 }
 
-/* ==========================================================
-   Animations
-   ========================================================== */
-
 @keyframes floatY {
     0%, 100% {
         transform: translateY(0);
@@ -543,7 +522,6 @@ main {
     }
 }
 
-/* تنفس: بتكبر وتصغر بهدوء */
 @keyframes breathe {
     0%, 100% {
         transform: scale(1);
@@ -568,8 +546,6 @@ main {
     }
 }
 
-/* دخول الكروت واحد ورا التاني
-   (backwards عشان الـ hover يفضل شغال بعد ما الحركة تخلص) */
 .category-card,
 .testimonial-card,
 .course-card {
@@ -608,7 +584,6 @@ main {
     animation-delay: .46s;
 }
 
-/* لمن اليوزر عامل Reduce Motion في الجهاز */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -617,10 +592,6 @@ main {
         transition-duration: .01ms !important;
     }
 }
-
-/* ==========================================================
-   Responsive
-   ========================================================== */
 
 @media (max-width: 991px) {
     .hero-section {
@@ -702,28 +673,23 @@ main {
 
 
 
-/* Categories */
 .surface,
 .bg-blue {
     background: linear-gradient(135deg, #F8FAFC 0%, #F1F3F7 100%);
 }
 
-/* Bestselling Courses */
 .home-section:nth-of-type(2) {
     background: linear-gradient(135deg, #F4F6F9 0%, #FAFBFC 100%);
 }
 
-/* Free Courses */
 .home-section:nth-of-type(3) {
     background: linear-gradient(135deg, #FAFBFC 0%, #F1F3F7 100%);
 }
 
-/* Instructor Banner Section */
 .home-section:nth-of-type(4) {
     background: linear-gradient(135deg, #F1F3F7 0%, #F8FAFC 100%);
 }
 
-/* Testimonials */
 .home-section:nth-of-type(5) {
     background: linear-gradient(135deg, #F8FAFC 0%, #F1F3F7 100%);
 }

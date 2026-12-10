@@ -1,5 +1,4 @@
 ﻿
-/* Index page compact cards */
 #featuredCoursesGrid .course-card,
 #freeCoursesGrid .course-card {
     max-height: 380px;
@@ -11,7 +10,6 @@
     max-height: 160px;
 }
 
-/* Badges */
 .course-card-badge {
     position: absolute;
     top: 10px;
@@ -60,7 +58,6 @@
     text-decoration: line-through;
 }
 
-/* Active filter chips */
 .active-filter-badge {
     display: inline-flex;
     align-items: center;
@@ -105,7 +102,6 @@
     line-height: 1;
 }
 
-/* Interactive stars rating */
 .interactive-stars-rating {
     display: inline-flex;
     flex-direction: row-reverse;
@@ -145,7 +141,6 @@
         box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
     }
 
-/* Category cards */
 .category-card {
     background: var(--ed-bg-card);
     border: 1px solid var(--ed-border);
@@ -200,7 +195,6 @@
     color: var(--ed-text-muted);
 }
 
-/* Instructor banner */
 .instructor-banner {
     background: linear-gradient(135deg, #161b22 0%, #1c2128 50%, #22272e 100%);
     border: 1px solid var(--ed-border);
@@ -223,7 +217,6 @@
         background: radial-gradient(circle, rgba(99, 102, 241, 0.25) 0%, transparent 70%);
     }
 
-/* Testimonials */
 .testimonial-card {
     background: var(--ed-bg-card);
     border: 1px solid var(--ed-border);
@@ -313,7 +306,6 @@
     user-select: none;
 }
 
-/* Pagination */
 .pagination {
     gap: 0.4rem;
 }
@@ -352,7 +344,6 @@
         cursor: not-allowed;
     }
 
-/* Pagination Navigation */
 #paginationNav {
     display: flex;
     justify-content: center;
@@ -408,7 +399,6 @@
             background: #f1f5f9;
         }
 
-/* Video.js time display */
 .video-js .vjs-time-control {
     display: block !important;
     width: auto !important;
@@ -436,7 +426,6 @@
     display: none !important;
 }
 
-/* Video.js time and progress layout */
 .video-js .vjs-control-bar {
     display: flex !important;
     align-items: center;
@@ -465,7 +454,6 @@
     flex: 0 0 auto;
 }
 
-/* Compact Course Lessons */
 #sectionsList .lesson-item {
     display: flex;
     align-items: center;
@@ -537,13 +525,11 @@
         color: #5b4bd8;
     }
 
-/* Open Section */
 #sectionsList .curriculum-section.open .section-header {
     background: #f0edff;
     color: #5b4bd8;
 }
 
-/* Section Arrow */
 #sectionsList .section-header .arrow {
     font-size: 14px;
     transition: transform 0.25s ease;
@@ -553,7 +539,6 @@
     transform: rotate(180deg);
 }
 
-/* Open and Close Lessons */
 #sectionsList .section-lessons {
     display: none;
 }
@@ -563,7 +548,6 @@
 }
 
 
-/* Video Player Container */
 .video-box {
     width: 100%;
     background: #000;
@@ -572,7 +556,6 @@
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
 }
 
-    /* Video dimensions */
     .video-box .video-js {
         width: 100%;
         height: auto;
@@ -581,7 +564,6 @@
         font-family: Arial, sans-serif;
     }
 
-/* Control bar */
 .video-js .vjs-control-bar {
     height: 48px;
     background: linear-gradient( to top, rgba(0, 0, 0, 0.9), rgba(0, 0, 0, 0.55) );
@@ -589,8 +571,6 @@
     align-items: center;
     padding: 0 10px;
 }
-
-/* Control buttons */
 .video-js .vjs-button > .vjs-icon-placeholder:before {
     font-size: 18px;
     line-height: 48px;
@@ -600,7 +580,6 @@
     width: 40px;
 }
 
-/* Progress bar */
 .video-js .vjs-progress-control {
     flex: 1;
     min-width: 40px;
@@ -630,7 +609,6 @@
     top: -4px;
 }
 
-/* Time display */
 .video-js .vjs-time-control {
     min-width: 55px;
     padding: 0 4px;
@@ -638,7 +616,6 @@
     line-height: 48px;
 }
 
-/* Playback speed */
 .video-js .vjs-playback-rate {
     width: 48px;
     font-size: 13px;
@@ -649,17 +626,14 @@
     line-height: 48px;
 }
 
-/* Volume */
 .video-js .vjs-volume-panel {
     width: 75px;
 }
 
-/* Fullscreen */
 .video-js .vjs-fullscreen-control {
     width: 40px;
 }
 
-/* Mobile */
 @media (max-width: 600px) {
     .video-box .video-js {
         aspect-ratio: 16 / 9;

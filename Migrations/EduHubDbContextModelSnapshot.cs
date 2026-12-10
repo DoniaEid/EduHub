@@ -102,6 +102,43 @@ namespace EduHub.Migrations
                     b.ToTable("Courses");
                 });
 
+            modelBuilder.Entity("EduHub.Models.CourseAnnouncement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FileUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("InstructorId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("LessonId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InstructorId");
+
+                    b.HasIndex("LessonId");
+
+                    b.ToTable("CourseAnnouncements");
+                });
+
             modelBuilder.Entity("EduHub.Models.CourseEnrollment", b =>
                 {
                     b.Property<int>("Id")
@@ -131,7 +168,7 @@ namespace EduHub.Migrations
 
                     b.HasIndex("StudentId");
 
-                    b.ToTable("CourseEnrollments");
+                    b.ToTable("CourseEnrollments", "dbo");
                 });
 
             modelBuilder.Entity("EduHub.Models.FavouriteCourse", b =>
@@ -380,11 +417,46 @@ namespace EduHub.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("EnrollmentId");
+                    b.HasIndex("LessonId");
+
+                    b.HasIndex("EnrollmentId", "LessonId")
+                        .IsUnique();
+
+                    b.ToTable("LessonProgress");
+                });
+
+            modelBuilder.Entity("EduHub.Models.Notes", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("LessonId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("NoteContent")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("LessonId");
 
-                    b.ToTable("LessonProgress");
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("Notes");
                 });
 
             modelBuilder.Entity("EduHub.Models.Order", b =>
@@ -656,6 +728,25 @@ namespace EduHub.Migrations
                     b.Navigation("Instructor");
                 });
 
+            modelBuilder.Entity("EduHub.Models.CourseAnnouncement", b =>
+                {
+                    b.HasOne("EduHub.Models.IdenityUser.InstructorProfile", "Instructor")
+                        .WithMany("CourseAnnouncements")
+                        .HasForeignKey("InstructorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EduHub.Models.Lesson", "Lesson")
+                        .WithMany("CourseAnnouncements")
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Instructor");
+
+                    b.Navigation("Lesson");
+                });
+
             modelBuilder.Entity("EduHub.Models.CourseEnrollment", b =>
                 {
                     b.HasOne("EduHub.Models.Course", "Course")
@@ -755,6 +846,25 @@ namespace EduHub.Migrations
                     b.Navigation("Enrollment");
 
                     b.Navigation("Lesson");
+                });
+
+            modelBuilder.Entity("EduHub.Models.Notes", b =>
+                {
+                    b.HasOne("EduHub.Models.Lesson", "Lesson")
+                        .WithMany("Notes")
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("EduHub.Models.IdenityUser.StudentProfile", "Student")
+                        .WithMany("Notes")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Lesson");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("EduHub.Models.OrderItem", b =>
@@ -889,6 +999,8 @@ namespace EduHub.Migrations
 
             modelBuilder.Entity("EduHub.Models.IdenityUser.InstructorProfile", b =>
                 {
+                    b.Navigation("CourseAnnouncements");
+
                     b.Navigation("Courses");
                 });
 
@@ -899,11 +1011,17 @@ namespace EduHub.Migrations
                     b.Navigation("CourseReviews");
 
                     b.Navigation("FavouriteCourses");
+
+                    b.Navigation("Notes");
                 });
 
             modelBuilder.Entity("EduHub.Models.Lesson", b =>
                 {
+                    b.Navigation("CourseAnnouncements");
+
                     b.Navigation("LessonProgresses");
+
+                    b.Navigation("Notes");
                 });
 
             modelBuilder.Entity("EduHub.Models.Order", b =>

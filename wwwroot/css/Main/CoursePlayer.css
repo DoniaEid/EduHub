@@ -1,7 +1,5 @@
 ﻿
-/* =========================
-   Course Player - Main
-========================= */
+
 
 .player-page {
     --p-bg: #f5f6fa;
@@ -39,9 +37,7 @@
     display: none !important;
 }
 
-/* =========================
-   General Buttons
-========================= */
+
 
 .player-page button {
     font: inherit;
@@ -80,9 +76,7 @@
     outline-offset: 3px;
 }
 
-/* =========================
-   Course Header
-========================= */
+
 
 .course-bar {
     display: flex;
@@ -118,9 +112,7 @@
     color: var(--p-muted);
 }
 
-/* =========================
-   Main Layout
-========================= */
+
 
 .player-grid {
     display: grid;
@@ -134,9 +126,7 @@
     padding: 24px;
 }
 
-/* =========================
-   Video Player
-========================= */
+
 
 .video-box {
     position: relative;
@@ -157,7 +147,6 @@
         font-family: inherit;
     }
 
-        /* Control bar */
 
         .video-box .video-js .vjs-control-bar {
             height: 48px;
@@ -168,7 +157,6 @@
             background: rgba(15, 18, 28, 0.96);
         }
 
-        /* Reset Video.js buttons */
 
         .video-box .video-js button {
             min-width: 0;
@@ -187,7 +175,6 @@
                 color: #fff;
             }
 
-        /* Play, volume and fullscreen buttons */
 
         .video-box .video-js .vjs-control {
             flex: 0 0 42px;
@@ -200,7 +187,6 @@
             color: #fff;
         }
 
-        /* Time controls */
 
         .video-box .video-js .vjs-time-control {
             display: block !important;
@@ -232,7 +218,6 @@
             text-align: center;
         }
 
-        /* Progress bar */
 
         .video-box .video-js .vjs-progress-control {
             display: flex;
@@ -264,7 +249,6 @@
             border-radius: 10px;
         }
 
-        /* Playback speed */
 
         .video-box .video-js .vjs-playback-rate {
             flex: 0 0 48px;
@@ -277,21 +261,18 @@
             line-height: 48px;
         }
 
-        /* Volume */
 
         .video-box .video-js .vjs-volume-panel {
             flex: 0 0 65px;
             width: 65px;
         }
 
-        /* Fullscreen */
 
         .video-box .video-js .vjs-fullscreen-control {
             flex: 0 0 42px;
             width: 42px;
         }
 
-        /* Big play button */
 
         .video-box .video-js .vjs-big-play-button {
             width: 70px;
@@ -302,9 +283,7 @@
             background: rgba(0, 0, 0, 0.55);
         }
 
-/* =========================
-   Quiz
-========================= */
+
 
 .quiz-box {
     position: absolute;
@@ -332,9 +311,6 @@
         padding: 8px 0;
     }
 
-/* =========================
-   Lesson Information
-========================= */
 
 .lesson-head {
     display: flex;
@@ -363,9 +339,6 @@
         font-size: 14px;
     }
 
-/* =========================
-   Tabs
-========================= */
 
 .tabs {
     display: flex;
@@ -402,9 +375,7 @@
     line-height: 1.8;
 }
 
-/* =========================
-   Notes and Questions
-========================= */
+
 
 .input-row {
     display: flex;
@@ -446,9 +417,7 @@
         margin-inline-end: 10px;
     }
 
-/* =========================
-   Curriculum Sidebar
-========================= */
+
 
 .curriculum {
     position: sticky;
@@ -471,7 +440,6 @@
     border-bottom: 1px solid var(--p-line);
 }
 
-/* Section Header */
 
 .player-page .section-header {
     display: flex;
@@ -492,7 +460,6 @@
         color: var(--p-accent);
     }
 
-/* Lessons */
 
 .section-lessons {
     display: none;
@@ -530,7 +497,6 @@
         font-weight: 700;
     }
 
-/* Lesson Details */
 
 .lesson-info {
     display: flex;
@@ -550,8 +516,6 @@
     font-size: 11px;
     color: var(--p-muted);
 }
-
-/* Lesson Progress */
 
 .lesson-progress {
     display: block;
@@ -577,7 +541,6 @@
     text-align: right;
 }
 
-/* Scrollbar */
 
 .curriculum::-webkit-scrollbar {
     width: 6px;
@@ -588,9 +551,7 @@
     border-radius: 10px;
 }
 
-/* =========================
-   Responsive Design
-========================= */
+
 
 @media (max-width: 992px) {
     .player-grid {
@@ -696,9 +657,7 @@
     }
 }
 
-/* =========================
-   Video Progress / Seek Bar
-========================= */
+
 
 .video-box .video-js .vjs-progress-control {
     display: flex !important;
@@ -741,9 +700,7 @@
     background: rgba(117, 103, 232, 0.8);
 }
 
-/* =========================
-   Professional Curriculum Sections
-========================= */
+
 
 .curriculum {
     background: var(--p-surface);
@@ -757,7 +714,6 @@
         font-weight: 700;
     }
 
-/* Section Card */
 
 .curriculum-section {
     margin: 10px 12px;
@@ -772,7 +728,6 @@
         border-color: var(--p-accent);
     }
 
-/* Section Header */
 
 .player-page .section-header {
     display: flex;
@@ -791,14 +746,12 @@
     transition: background 0.25s ease, color 0.25s ease;
 }
 
-/* Open Section */
 
 .curriculum-section.open .section-header {
     background: var(--p-accent-light);
     color: var(--p-accent);
 }
 
-/* Lessons Container */
 
 .section-lessons {
     display: none;
@@ -811,7 +764,6 @@
     display: block;
 }
 
-/* Lesson Item */
 
 .player-page .lesson-item {
     display: flex;
@@ -838,7 +790,6 @@
         color: var(--p-accent);
     }
 
-/* Lesson Progress */
 
 .lesson-progress {
     height: 5px;
@@ -858,9 +809,7 @@
     color: var(--p-muted);
 }
 
-/* =========================
-   Professional Section Arrow
-========================= */
+
 
 .player-page .section-header .arrow {
     display: inline-flex;
@@ -906,7 +855,7 @@
         transform: rotate(225deg);
         margin-top: 4px;
     }
-/* Video.js Control Bar */
+
 .player-page .video-js .vjs-control-bar {
     height: 52px;
     display: flex;
@@ -916,7 +865,6 @@
     gap: 6px;
 }
 
-/* Progress Control */
 .player-page .video-js .vjs-progress-control {
     flex: 1;
     display: flex;
@@ -925,7 +873,6 @@
     margin: 0 10px;
 }
 
-/* Progress Track */
 .player-page .video-js .vjs-progress-holder {
     height: 6px;
     border-radius: 10px;
@@ -934,19 +881,16 @@
     overflow: visible;
 }
 
-/* Loaded Video */
 .player-page .video-js .vjs-load-progress {
     background: #788397;
     border-radius: 10px;
 }
 
-/* Watched Progress */
 .player-page .video-js .vjs-play-progress {
     background: #8b75f5;
     border-radius: 10px;
 }
 
-    /* Progress Circle */
     .player-page .video-js .vjs-play-progress:before {
         font-size: 13px;
         color: #fff;
@@ -955,7 +899,6 @@
         right: -6px;
     }
 
-/* Time Display */
 .player-page .video-js .vjs-current-time,
 .player-page .video-js .vjs-duration {
     display: block;
@@ -965,13 +908,11 @@
     padding: 0 4px;
 }
 
-/* Time Separator */
 .player-page .video-js .vjs-time-divider {
     padding: 0 2px;
     line-height: 1;
 }
 
-/* Control Buttons */
 .player-page .video-js .vjs-control {
     color: #fff;
 }
@@ -980,22 +921,18 @@
     font-size: 18px;
 }
 
-/* Playback Speed */
 .player-page .video-js .vjs-playback-rate .vjs-playback-rate-value {
     font-size: 13px;
 }
 
-/* Hover Effect */
 .player-page .video-js .vjs-control:hover {
     color: #a99aff;
 }
 
-/* Progress Hover */
 .player-page .video-js .vjs-progress-control:hover .vjs-progress-holder {
     height: 8px;
 }
 
-/* Mobile */
 @media (max-width: 600px) {
     .player-page .video-js .vjs-control-bar {
         height: 44px;
@@ -1015,7 +952,6 @@
 }
 
 
-/* Course Completion Toast */
 .course-toast {
     position: fixed;
     bottom: 25px;
@@ -1068,7 +1004,6 @@
 }
 
 
-/* Fix Video.js time alignment */
 .player-page .video-js .vjs-control-bar {
     display: flex;
     align-items: center;
@@ -1107,4 +1042,485 @@
 .player-page .video-js .vjs-playback-rate,
 .player-page .video-js .vjs-fullscreen-control {
     align-self: center;
+}
+
+
+
+
+
+/* =================================
+   PROFESSIONAL LESSON OVERVIEW
+================================= */
+
+.overview-panel {
+    padding: 25px 0;
+}
+
+.overview-content {
+    background: #ffffff;
+    padding: 30px;
+    border: 1px solid #eceaf4;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(35, 30, 80, 0.04);
+}
+
+.overview-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.overview-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f0edff;
+    color: #5746c7;
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.overview-label {
+    display: block;
+    color: #7666ce;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 5px;
+}
+
+.overview-heading h3 {
+    color: #24243a;
+    font-size: 19px;
+    font-weight: 750;
+    margin: 0;
+}
+
+.overview-divider {
+    height: 1px;
+    background: #efedf5;
+    margin: 23px 0;
+}
+
+.lesson-description {
+    color: #737589;
+    font-size: 15px;
+    line-height: 1.9;
+    margin: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .overview-content {
+        padding: 20px;
+    }
+
+    .overview-heading h3 {
+        font-size: 17px;
+    }
+
+    .lesson-description {
+        font-size: 14px;
+    }
+}
+
+
+
+/* =================================
+   PROFESSIONAL NOTES SECTION
+================================= */
+
+.notes-panel {
+    padding: 28px 0;
+}
+
+/* Header */
+
+.notes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+    .notes-header h3 {
+        font-size: 19px;
+        font-weight: 750;
+        color: #25253b;
+        margin: 0 0 7px;
+    }
+
+    .notes-header p {
+        color: #9295a5;
+        font-size: 13px;
+        margin: 0;
+    }
+
+.notes-icon {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #f0edff;
+    color: #6552c7;
+    font-size: 19px;
+}
+
+/* Note Editor */
+
+.note-editor {
+    background: #fff;
+    border: 1px solid #e9e8f0;
+    border-radius: 13px;
+    padding: 18px;
+    transition: border-color 0.25s, box-shadow 0.25s;
+}
+
+    .note-editor:focus-within {
+        border-color: #b9aff0;
+        box-shadow: 0 0 0 3px rgba(87, 70, 199, 0.07);
+    }
+
+    .note-editor textarea {
+        display: block;
+        width: 100%;
+        min-height: 100px;
+        resize: vertical;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: #35364a;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.8;
+        padding: 5px;
+        box-sizing: border-box;
+    }
+
+        .note-editor textarea::placeholder {
+            color: #a5a7b4;
+        }
+
+/* Editor Footer */
+
+.note-editor-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    border-top: 1px solid #f0eff5;
+    padding-top: 15px;
+    margin-top: 10px;
+}
+
+.note-hint {
+    color: #999cab;
+    font-size: 12px;
+}
+
+    .note-hint i {
+        margin-right: 5px;
+    }
+
+/* Save Button */
+
+#addNoteBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 20px;
+    min-width: 125px;
+    border: none;
+    border-radius: 9px;
+    background: #5746c7;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+    #addNoteBtn:hover {
+        background: #4535a8;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(87, 70, 199, 0.2);
+    }
+
+/* Saved Notes */
+
+.saved-notes {
+    margin-top: 28px;
+}
+
+    .saved-notes h4 {
+        color: #303047;
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+#notesList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+}
+
+    #notesList li {
+        list-style: none;
+        background: #fff;
+        border: 1px solid #ecebf2;
+        border-radius: 10px;
+        padding: 15px 18px;
+        color: #707486;
+        font-size: 14px;
+        line-height: 1.8;
+        overflow-wrap: anywhere;
+    }
+
+/* Mobile */
+
+@media (max-width: 600px) {
+    .note-editor-footer {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    #addNoteBtn {
+        width: 100%;
+    }
+
+    .notes-header h3 {
+        font-size: 17px;
+    }
+}
+
+
+.note-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.edit-note-btn,
+.delete-note-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.edit-note-input {
+    width: 100%;
+    min-height: 80px;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.edit-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+
+
+/* Announcements Tab */
+
+#announcements {
+    padding: 25px;
+}
+
+.announcements-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+    padding: 22px 25px;
+    background: linear-gradient(135deg, #f4f3ff, #eef5ff);
+    border: 1px solid #e7e7f5;
+    border-radius: 16px;
+}
+
+    .announcements-header h2 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #25264a;
+        margin: 0 0 8px;
+    }
+
+    .announcements-header p {
+        color: #77798d;
+        font-size: 14px;
+        margin: 0;
+    }
+
+.announcements-icon {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #6258d9;
+    font-size: 22px;
+}
+
+.announcements-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.announcement-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e9eaf0;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(30, 35, 70, 0.04);
+    transition: 0.25s ease;
+}
+
+    .announcement-card:hover {
+        transform: translateY(-3px);
+        border-color: #c9c5ff;
+        box-shadow: 0 8px 22px rgba(50, 45, 120, 0.08);
+    }
+
+.announcement-info {
+    flex: 1;
+}
+
+    .announcement-info h3 {
+        color: #25264a;
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0 0 10px;
+    }
+
+    .announcement-info p {
+        color: #686b7c;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 0 0 12px;
+    }
+
+.announcement-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #9294a3;
+    font-size: 12px;
+}
+
+.announcement-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 15px;
+    border-radius: 9px;
+    background: #f2f0ff;
+    color: #6258d9;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: 0.2s ease;
+}
+
+    .announcement-file:hover {
+        background: #6258d9;
+        color: #ffffff;
+    }
+
+.announcement-empty,
+.no-announcements {
+    text-align: center;
+    padding: 45px 20px;
+    background: #fafaff;
+    border: 1px dashed #dcdced;
+    border-radius: 14px;
+    color: #85869a;
+}
+
+    .announcement-empty > i {
+        font-size: 35px;
+        color: #aaa5e8;
+        margin-bottom: 15px;
+    }
+
+    .announcement-empty h3 {
+        color: #353653;
+        font-size: 17px;
+        margin-bottom: 8px;
+    }
+
+    .announcement-empty p {
+        font-size: 13px;
+        margin: 0;
+    }
+
+@media (max-width: 650px) {
+    .announcement-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .announcement-file {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .announcements-header {
+        padding: 18px;
+    }
+
+    #announcements {
+        padding: 15px;
+    }
+}
+
+
+.announcement-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.announcement-file {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 15px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.view-pdf-btn {
+    background-color: #e8f0fe;
+    color: #1967d2;
+}
+
+.download-pdf-btn {
+    background-color: #e6f4ea;
+    color: #188038;
+}
+
+.announcement-file:hover {
+    opacity: 0.8;
 }

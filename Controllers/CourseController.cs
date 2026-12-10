@@ -1,4 +1,6 @@
 ﻿
+using Microsoft.AspNetCore.Authorization;
+
 
 namespace EduHub.Controllers
 {
@@ -11,38 +13,30 @@ namespace EduHub.Controllers
             _courseBL = courseBL;
         }
 
-        // Add Review
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> AddReview(
-            int CourseId,
-            int Rating,
-            string Comment)
+            int courseId,
+            int rating,
+            string comment)
         {
-            if (!User.Identity.IsAuthenticated)
-            {
-                return RedirectToAction("Login", "Account");
-            }
-
-            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized();
 
             var result = await _courseBL.AddReviewAsync(
-                CourseId,
+                courseId,
                 userId,
-                Rating,
-                Comment
+                rating,
+                comment
             );
 
-            if (!result)
-                return BadRequest("Only enrolled students can leave a review.");
-
-            return RedirectToAction(nameof(Details), new { id = CourseId });
+            return Json(new
+            {
+                success = result
+            });
         }
-
-
-        // Course Details
         public async Task<IActionResult> Details(int id)
         {
             var course = await _courseBL.GetCourseDetailsAsync(id);
@@ -50,19 +44,16 @@ namespace EduHub.Controllers
             if (course == null)
                 return NotFound();
 
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
             bool isEnrolled = false;
 
-            if (User.Identity.IsAuthenticated)
+            if (!string.IsNullOrEmpty(userId))
             {
-                var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-
-                if (!string.IsNullOrEmpty(userId))
-                {
-                    isEnrolled = await _courseBL.IsStudentEnrolledAsync(
-                        id,
-                        userId
-                    );
-                }
+                isEnrolled = await _courseBL.IsStudentEnrolledAsync(
+                    id,
+                    userId
+                );
             }
 
             ViewBag.IsEnrolled = isEnrolled;
@@ -70,58 +61,213 @@ namespace EduHub.Controllers
             return View(course);
         }
 
-
-        // Course Player
+       
+        [Authorize]
         public async Task<IActionResult> CoursePlayer(int id)
         {
-            if (!User.Identity.IsAuthenticated)
-                return RedirectToAction("Login", "Account");
+            var course = await _courseBL.ContainCourse(id, User);
 
-            var model = await _courseBL.ContainCourse(id, User);
+            if (course == null)
+                return NotFound();
 
-            if (model == null || model.EnrollmentId == 0)
+            var enrollmentId = await _courseBL.GetEnrollmentIdAsync(
+                id,
+                User
+            );
+
+            if (enrollmentId == 0)
                 return Forbid();
-            model.CourseId = id;
-            model.CourseTitle = (await _courseBL.GetCourseDetailsAsync(id))?.Title ?? "Course Content";
-            return View(model);
+
+            course.EnrollmentId = enrollmentId;
+            course.CourseId = id;
+            course.CourseTitle = course.CourseTitle;
+
+            return View(course);
         }
 
-
-        // Update Lesson Progress
+    
         [HttpPost]
+        [Authorize]
         public async Task<IActionResult> UpdateLessonProgress(
             UpdateLessonProgressViewModel model)
         {
-            if (!User.Identity.IsAuthenticated)
-                return Unauthorized();
-
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
-
             try
             {
-                // Save lesson progress
                 var result = await _courseBL.UpdateLessonProgressAsync(
                     model,
                     User
                 );
 
-                // Get updated course progress
-                var courseProgress = await _courseBL.GetCourseProgressAsync(
-                    model.EnrollmentId
-                );
-
                 return Json(new
                 {
                     success = true,
-                    lessonProgressId = result,
-                    courseProgress = courseProgress
+                    lessonProgressId = result
                 });
             }
             catch (UnauthorizedAccessException)
             {
-                return Forbid();
+                return Unauthorized();
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
             }
         }
+
+        
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> AddNote(
+            int lessonId,
+            string noteContent)
+        {
+            try
+            {
+                var note = await _courseBL.AddNote(
+                    lessonId,
+                    noteContent,
+                    User
+                );
+
+                if (note == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Lesson not found."
+                    });
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    noteId = note.Id,
+                    noteContent = note.NoteContent,
+                    createdAt = note.CreatedAt.ToString("g")
+                });
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Unauthorized();
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+        // =========================
+        // Edit Note
+        // =========================
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> EditNote(
+            int noteId,
+            string newText)
+        {
+            try
+            {
+                var result = await _courseBL.EditNote(
+                    noteId,
+                    newText,
+                    User
+                );
+
+                if (!result)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Note not found or you are not allowed to edit it."
+                    });
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Note updated successfully."
+                });
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Unauthorized();
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> DeleteNote(int noteId)
+        {
+            try
+            {
+                var result = await _courseBL.DeleteNote(
+                    noteId,
+                    User
+                );
+
+                if (!result)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Note not found or you are not allowed to delete it."
+                    });
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Note deleted successfully."
+                });
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return Unauthorized();
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+        [HttpGet]
+        public IActionResult GetAnnouncements(int lessonId)
+        {
+            if (lessonId <= 0)
+                return BadRequest();
+
+            var announcements = _courseBL.GetAnnouncements(lessonId);
+
+            return Json(announcements);
+        }
+
+
+
+
+
+
+
+
+
     }
 }

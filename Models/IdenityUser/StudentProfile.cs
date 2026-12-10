@@ -16,5 +16,8 @@
 
         public List<FavouriteCourse> FavouriteCourses { get; set; }
         public List<ReviewCourse> CourseReviews { get; set; }
+
+        public List<Notes> Notes { get; set; } = new List<Notes>();
+
     }
 }
