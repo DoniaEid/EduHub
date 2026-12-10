@@ -359,7 +359,6 @@ namespace EduHub.BusinessLogic
                 CourseId = courseId,
                 CourseName = course.Title,
                 InstructorName = course.Instructor.User.FullName,
-                CertifierCredentialId = null,
                 CertificateUrl = certificateUrl,
                 IssuedAt = issuedAt
             };

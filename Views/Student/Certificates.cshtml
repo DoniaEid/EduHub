@@ -1,0 +1,209 @@
+﻿@model List<Certificate>
+
+@{
+    ViewData["Title"] = "My Certificates";
+}
+
+<link rel="stylesheet" href="~/css/Main/Certificates.css" />
+
+<div class="certificates-page">
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div>
+            <span class="header-label">
+                <i class="bi bi-award-fill"></i> ACHIEVEMENTS
+            </span>
+
+            <h1>My Certificates</h1>
+
+            <p>
+                Celebrate your learning journey and showcase
+                the skills you've achieved.
+            </p>
+        </div>
+
+        <div class="header-icon">
+            <i class="bi bi-mortarboard-fill"></i>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats-container">
+
+        <div class="stat-card">
+            <div class="stat-icon purple">
+                <i class="bi bi-award-fill"></i>
+            </div>
+
+            <div>
+                <h2>@Model.Count</h2>
+                <p>Total Certificates</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon blue">
+                <i class="bi bi-book-fill"></i>
+            </div>
+
+            <div>
+                <h2>@Model.Select(c => c.CourseId).Distinct().Count()</h2>
+                <p>Completed Courses</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon green">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+
+            <div>
+                <h2>Verified</h2>
+                <p>Your Achievements</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Certificates Section -->
+    <div class="section-header">
+        <div>
+            <h2>Your Achievements</h2>
+            <p>Certificates you've earned from completed courses.</p>
+        </div>
+
+        <span class="certificate-count">
+            @Model.Count Certificates
+        </span>
+    </div>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="certificates-grid">
+
+            @foreach (var certificate in Model)
+            {
+                <div class="certificate-card">
+
+                    <!-- Certificate Preview -->
+                    <div class="certificate-preview">
+
+                        <div class="certificate-design">
+
+                            <i class="bi bi-award-fill"></i>
+
+                            <h3>Certificate</h3>
+
+                            <span>OF COMPLETION</span>
+
+                            <div class="certificate-line"></div>
+
+                            <p>Successfully Completed</p>
+
+                            <h4>
+                                @certificate.Course?.Title
+                            </h4>
+
+                            <small>EduHub Academy</small>
+
+                        </div>
+
+                        <span class="verified-badge">
+                            <i class="bi bi-patch-check-fill"></i>
+                            Verified
+                        </span>
+
+                    </div>
+
+                    <!-- Certificate Information -->
+                    <div class="certificate-info">
+
+                        <span class="course-category">
+                            COURSE CERTIFICATE
+                        </span>
+
+                        <h3>
+                            @certificate.Course?.Title
+                        </h3>
+
+                        <p>
+                            <i class="bi bi-person-circle"></i>
+                            Instructor:
+                            @(certificate.Course?.Instructor?.User?.FullName ?? "Instructor")
+                        </p>
+
+                        <p>
+                            <i class="bi bi-calendar3"></i>
+                            Issued:
+                            @certificate.IssuedAt.ToString("MMMM dd, yyyy")
+                        </p>
+
+                        <div class="certificate-actions">
+
+                            @if (!string.IsNullOrEmpty(certificate.CertificateUrl))
+                            {
+                                <a href="@certificate.CertificateUrl"
+                                   target="_blank"
+                                   rel="noopener noreferrer"
+                                   class="view-btn">
+
+                                    <i class="bi bi-eye"></i>
+                                    View Certificate
+
+                                </a>
+
+                                <a href="@certificate.CertificateUrl"
+                                   download
+                                   class="download-btn"
+                                   title="Download Certificate">
+
+                                    <i class="bi bi-download"></i>
+
+                                </a>
+                            }
+                            else
+                            {
+                                <button class="view-btn" disabled>
+                                    Certificate Unavailable
+                                </button>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+    else
+    {
+        <!-- Empty State -->
+        <div class="empty-state">
+
+            <div class="empty-icon">
+                <i class="bi bi-award"></i>
+            </div>
+
+            <h2>No Certificates Yet</h2>
+
+            <p>
+                You haven't earned any certificates yet.
+                Complete your courses and earn your first certificate!
+            </p>
+
+            <a asp-controller="Courses"
+               asp-action="Index"
+               class="explore-btn">
+
+                <i class="bi bi-compass"></i>
+                Explore Courses
+
+            </a>
+
+        </div>
+    }
+
+</div>

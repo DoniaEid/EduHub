@@ -1,0 +1,97 @@
+@model AdminCertificatesPageViewModel
+@{
+    Layout = "~/Views/Shared/Admin_Layout.cshtml";
+    ViewData["Title"] = "Issued Certificates";
+    ViewData["Subtitle"] = "Audit and verify student completion certificates";
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div class="kpi-label">Total Certificates Issued</div>
+            <div class="kpi-value text-primary">@Model.TotalCertificates</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div class="kpi-label">Certified Learners</div>
+            <div class="kpi-value text-success">@Model.UniqueStudents</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="kpi-card">
+            <div class="kpi-label">Certified Courses</div>
+            <div class="kpi-value text-info">@Model.UniqueCourses</div>
+        </div>
+    </div>
+</div>
+
+<div class="admin-card p-3 p-md-4 mb-4">
+    <form asp-controller="Admin" asp-action="Certificates" method="get" class="row g-2">
+        <div class="col-md-10">
+            <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Search by student, course, instructor, or credential ID..." />
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-search me-1"></i> Search</button>
+        </div>
+    </form>
+</div>
+
+<div class="admin-card p-3 p-md-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Credential ID</th>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Instructor</th>
+                    <th>Issued Date</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Certificates.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">No certificates issued yet.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var cert in Model.Certificates)
+                    {
+                        <tr>
+                            <td><span class="badge bg-primary-subtle text-primary">@cert.CredentialId</span></td>
+                            <td>
+                                <div class="fw-semibold">@cert.StudentName</div>
+                                <div class="small text-muted">@cert.StudentEmail</div>
+                            </td>
+                            <td class="fw-medium">@cert.CourseName</td>
+                            <td class="small">@cert.InstructorName</td>
+                            <td class="small">@cert.IssuedAt.ToString("MMM dd, yyyy")</td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    @if (!string.IsNullOrWhiteSpace(cert.CertificateUrl))
+                                    {
+                                        <a href="@cert.CertificateUrl" target="_blank" class="btn btn-outline-primary" title="View PDF">
+                                            <i class="bi bi-file-earmark-pdf"></i> PDF
+                                        </a>
+                                    }
+                                    <form asp-controller="Admin" asp-action="DeleteCertificate" method="post" class="d-inline"
+                                          onsubmit="return confirm('Revoke certificate #@cert.Id?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@cert.Id" />
+                                        <button type="submit" class="btn btn-outline-danger" title="Revoke">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

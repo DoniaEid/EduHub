@@ -33,10 +33,6 @@ namespace EduHub.Migrations
                     b.Property<string>("CertificateUrl")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("CertifierCredentialId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int?>("CourseId")
                         .HasColumnType("int");
 

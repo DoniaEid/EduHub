@@ -15,9 +15,6 @@
     [Required]
     public string InstructorName { get; set; }
 
-    [Required]
-    public string CertifierCredentialId { get; set; }
-
     public string? CertificateUrl { get; set; }
 
     public DateTime IssuedAt { get; set; }

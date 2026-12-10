@@ -1,0 +1,353 @@
+@model AdminCoursesPageViewModel
+@using EduHub.Services
+@{
+    Layout = "~/Views/Shared/Admin_Layout.cshtml";
+    ViewData["Title"] = "Course Approval & Quality Control";
+    ViewData["Subtitle"] = "Review course submissions, assign tags, feature top content, and maintain quality";
+}
+
+<!-- Status Summary Pills -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a asp-action="Courses" asp-route-status="All" class="text-decoration-none">
+            <div class="kpi-card">
+                <div class="kpi-label">All Courses</div>
+                <div class="kpi-value">@Model.TotalCount</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-action="Courses" asp-route-status="Approved" class="text-decoration-none">
+            <div class="kpi-card">
+                <div class="kpi-label">Approved</div>
+                <div class="kpi-value text-success">@Model.ApprovedCount</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-action="Courses" asp-route-status="Pending" class="text-decoration-none">
+            <div class="kpi-card">
+                <div class="kpi-label">Pending Review</div>
+                <div class="kpi-value text-warning">@Model.PendingCount</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a asp-action="Courses" asp-route-status="Rejected" class="text-decoration-none">
+            <div class="kpi-card">
+                <div class="kpi-label">Rejected / Revisions</div>
+                <div class="kpi-value text-danger">@(Model.RejectedCount + Model.ChangesRequestedCount)</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="admin-card p-3 p-md-4 mb-4">
+    <form asp-controller="Admin" asp-action="Courses" method="get" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Search Courses</label>
+            <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Title, instructor, or category..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Approval Status</label>
+            <select name="status" class="form-select">
+                <option value="All" selected="@(Model.StatusFilter == "All")">All Statuses</option>
+                @foreach (var st in CourseApprovalStatuses.All)
+                {
+                    <option value="@st" selected="@(Model.StatusFilter == st)">@st</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Category</label>
+            <select name="categoryId" class="form-select">
+                <option value="">All Categories</option>
+                @foreach (var cat in Model.Categories)
+                {
+                    <option value="@cat.Id" selected="@(Model.CategoryId == cat.Id)">@cat.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-primary"><i class="bi bi-funnel me-1"></i> Filter</button>
+        </div>
+    </form>
+</div>
+
+<!-- Courses Table -->
+<div class="admin-card p-3 p-md-4">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Course</th>
+                    <th>Instructor</th>
+                    <th>Curriculum &amp; Stats</th>
+                    <th>Price</th>
+                    <th>Tags</th>
+                    <th>Status</th>
+                    <th class="text-end">Workflow Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Courses.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">No courses found.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var c in Model.Courses)
+                    {
+                        string statusBadge = "bg-danger-subtle text-danger";
+                        if (c.ApprovalStatus == CourseApprovalStatuses.Approved)
+                        {
+                            statusBadge = "bg-success-subtle text-success";
+                        }
+                        else if (c.ApprovalStatus == CourseApprovalStatuses.Pending)
+                        {
+                            statusBadge = "bg-warning-subtle text-warning";
+                        }
+                        else if (c.ApprovalStatus == CourseApprovalStatuses.ChangesRequested)
+                        {
+                            statusBadge = "bg-info-subtle text-info";
+                        }
+
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="~/images/@c.ImageUrl" alt="@c.Title" class="course-thumb-xs"
+                                         onerror="this.src='/images/default-user.avif';" />
+                                    <div>
+                                        <div class="fw-semibold">
+                                            @c.Title
+                                            @if (c.IsFeatured)
+                                            {
+                                                <span class="badge bg-warning text-dark ms-1"><i class="bi bi-star-fill"></i> Featured</span>
+                                            }
+                                        </div>
+                                        <div class="small text-muted">@c.CategoryName · @c.Level · @c.NumberOfHours hrs</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="small fw-semibold">@c.InstructorName</div>
+                                <div class="text-muted" style="font-size: 0.74rem;">@c.InstructorEmail</div>
+                            </td>
+                            <td class="small">
+                                <div>@c.SectionsCount sections · @c.LessonsCount lessons</div>
+                                <div class="text-muted">@c.EnrollmentsCount students · @c.AverageRating★ (@c.ReviewsCount)</div>
+                            </td>
+                            <td class="fw-semibold">
+                                @if (c.IsFree)
+                                {
+                                    <span class="badge bg-success-subtle text-success">Free</span>
+                                }
+                                else if (c.DiscountPrice.HasValue && c.DiscountPrice > 0)
+                                {
+                                    <div>$@c.DiscountPrice.Value.ToString("N2")</div>
+                                    <div class="small text-muted text-decoration-line-through">$@c.BasePrice.ToString("N2")</div>
+                                }
+                                else
+                                {
+                                    <span>$@c.BasePrice.ToString("N2")</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-1 mb-1">
+                                    @foreach (var tag in c.Tags)
+                                    {
+                                        <span class="tag-pill" style="background-color: @tag.Color;">@tag.Name</span>
+                                    }
+                                </div>
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none"
+                                        onclick='openTagsModal(@c.Id, "@c.Title", @Html.Raw(System.Text.Json.JsonSerializer.Serialize(c.Tags.Select(t => t.Id))))'>
+                                    <i class="bi bi-tags me-1"></i>Edit tags
+                                </button>
+                            </td>
+                            <td>
+                                <span class="badge @statusBadge">@c.ApprovalStatus</span>
+                                @if (!string.IsNullOrWhiteSpace(c.ReviewNotes))
+                                {
+                                    <div class="small text-muted mt-1" style="max-width: 160px;">@c.ReviewNotes</div>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-outline-primary" onclick="previewCourse(@c.Id)" title="Inspect Curriculum">
+                                        <i class="bi bi-eye"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-success"
+                                            onclick='openReviewModal(@c.Id, "@c.Title", "@c.ApprovalStatus", "@(c.ReviewNotes ?? "")")'
+                                            title="Review & Approve/Reject">
+                                        <i class="bi bi-check2-square"></i>
+                                    </button>
+                                    <form asp-controller="Admin" asp-action="ToggleFeaturedCourse" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="courseId" value="@c.Id" />
+                                        <button type="submit" class="btn @(c.IsFeatured ? "btn-warning" : "btn-outline-warning")" title="Toggle Featured">
+                                            <i class="bi bi-star-fill"></i>
+                                        </button>
+                                    </form>
+                                    <form asp-controller="Admin" asp-action="DeleteCourse" method="post" class="d-inline"
+                                          onsubmit="return confirm('Delete this course permanently?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="courseId" value="@c.Id" />
+                                        <button type="submit" class="btn btn-outline-danger" title="Delete Course">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Review Status Modal -->
+<div class="modal fade" id="reviewCourseModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-controller="Admin" asp-action="UpdateCourseStatus" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="courseId" id="reviewCourseId" />
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Quality Control Review</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="fw-semibold mb-3" id="reviewCourseTitle"></div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Approval Decision</label>
+                        <select name="status" id="reviewStatusSelect" class="form-select">
+                            <option value="Approved">Approved (Publish to Marketplace)</option>
+                            <option value="Pending">Pending Review</option>
+                            <option value="ChangesRequested">Changes Requested</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Reviewer Feedback / Notes</label>
+                        <textarea name="reviewNotes" id="reviewNotesInput" rows="3" class="form-control" placeholder="Provide quality review notes for the instructor..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Decision</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Course Tags Modal -->
+<div class="modal fade" id="courseTagsModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-controller="Admin" asp-action="UpdateCourseTags" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="courseId" id="tagsCourseId" />
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Assign Tags - <span id="tagsCourseTitle"></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    @foreach (var tag in Model.AllTags)
+                    {
+                        <div class="form-check mb-2">
+                            <input class="form-check-input course-tag-checkbox" type="checkbox" name="tagIds" value="@tag.Id" id="ctag_@tag.Id" />
+                            <label class="form-check-label" for="ctag_@tag.Id">
+                                <span class="tag-pill" style="background-color: @tag.Color;">@tag.Name</span>
+                            </label>
+                        </div>
+                    }
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Tags</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Course Curriculum Preview Modal -->
+<div class="modal fade" id="coursePreviewModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Course Curriculum Inspection</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="coursePreviewBody">
+                <div class="text-center py-4 text-muted">Loading...</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openReviewModal(courseId, title, currentStatus, notes) {
+            document.getElementById('reviewCourseId').value = courseId;
+            document.getElementById('reviewCourseTitle').textContent = title;
+            document.getElementById('reviewStatusSelect').value = currentStatus;
+            document.getElementById('reviewNotesInput').value = notes || '';
+            new bootstrap.Modal(document.getElementById('reviewCourseModal')).show();
+        }
+
+        function openTagsModal(courseId, title, selectedIds) {
+            document.getElementById('tagsCourseId').value = courseId;
+            document.getElementById('tagsCourseTitle').textContent = title;
+            document.querySelectorAll('.course-tag-checkbox').forEach(cb => {
+                cb.checked = selectedIds.includes(parseInt(cb.value, 10));
+            });
+            new bootstrap.Modal(document.getElementById('courseTagsModal')).show();
+        }
+
+        async function previewCourse(courseId) {
+            const body = document.getElementById('coursePreviewBody');
+            body.innerHTML = '<div class="text-center py-4 text-muted">Loading curriculum...</div>';
+            new bootstrap.Modal(document.getElementById('coursePreviewModal')).show();
+
+            try {
+                const res = await fetch(`/Admin/CoursePreview?id=${courseId}`);
+                if (!res.ok) throw new Error('Unable to load course preview.');
+                const data = await res.json();
+                const c = data.course;
+
+                const outcomesHtml = data.learningOutcomes.length
+                    ? `<ul>${data.learningOutcomes.map(o => `<li>${o}</li>`).join('')}</ul>`
+                    : '<p class="text-muted small">No learning outcomes specified.</p>';
+
+                const sectionsHtml = data.sections.length
+                    ? data.sections.map(sec => `
+                        <div class="border rounded p-3 mb-2">
+                            <div class="fw-bold mb-2">Section ${sec.order}: ${sec.title}</div>
+                            <ul class="list-unstyled mb-0 small">
+                                ${sec.lessons.map(l => `<li class="py-1 border-top d-flex justify-content-between"><span><i class="bi bi-play-circle me-1 text-primary"></i>${l.title} ${l.isPreview ? '<span class="badge bg-info-subtle text-info">Preview</span>' : ''}</span><span class="text-muted">${Math.round(l.durationInSeconds / 60)} min</span></li>`).join('')}
+                            </ul>
+                        </div>`).join('')
+                    : '<p class="text-muted small">No sections added yet.</p>';
+
+                body.innerHTML = `
+                    <div class="mb-3">
+                        <h5 class="fw-bold">${c.title}</h5>
+                        <div class="small text-muted mb-2">By ${c.instructorName} · ${c.categoryName} · ${c.level} · ${c.language}</div>
+                        <p class="small mb-0">${c.description}</p>
+                    </div>
+                    <h6 class="fw-bold small text-uppercase text-muted">Learning Outcomes</h6>
+                    ${outcomesHtml}
+                    <h6 class="fw-bold small text-uppercase text-muted mt-3">Curriculum (${c.sectionsCount} Sections, ${c.lessonsCount} Lessons)</h6>
+                    ${sectionsHtml}`;
+            } catch (err) {
+                body.innerHTML = `<div class="alert alert-danger mb-0">${err.message}</div>`;
+            }
+        }
+    </script>
+}

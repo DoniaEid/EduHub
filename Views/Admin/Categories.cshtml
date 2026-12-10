@@ -1,0 +1,104 @@
+@model AdminCategoriesPageViewModel
+
+@{
+    Layout = "~/Views/Shared/Admin_Layout.cshtml";
+    ViewData["Title"] = "Categories & Tags";
+    ViewData["Subtitle"] = "Organize course taxonomy, icons, and discovery tags";
+}
+
+<div class="row g-4">
+    <div class="col-12">
+        <div class="admin-card p-3 p-md-4 h-100 w-100">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="fw-bold mb-0">Course Categories</h5>
+                    <small class="text-muted">
+                        Stored in SQL Server Category table
+                    </small>
+                </div>
+
+                <button type="button"
+                        class="btn btn-primary btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#createCategoryModal">
+                    <i class="bi bi-plus-lg me-1"></i> New Category
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 w-100">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Category</th>
+                            <th>Icon</th>
+                            <th>Courses</th>
+                            <th>Enrollments</th>
+                            <th>Revenue</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var cat in Model.Categories)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    @cat.Name
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="@(string.IsNullOrWhiteSpace(cat.Icon) ? "bi bi-folder-fill" : cat.Icon) me-1 text-primary"></i>
+                                        @(cat.Icon ?? "default")
+                                    </span>
+                                </td>
+
+                                <td>@cat.CoursesCount</td>
+
+                                <td>@cat.EnrollmentsCount</td>
+
+                                <td class="fw-semibold">
+                                    $@cat.Revenue.ToString("N2")
+                                </td>
+
+                                <td class="text-end">
+                                    <div class="btn-group btn-group-sm">
+
+                                        <button type="button"
+                                                class="btn btn-outline-secondary"
+                                                onclick='openEditCategory(@cat.Id, "@cat.Name", "@(cat.Icon ?? "")")'>
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+
+                                        <form asp-controller="Admin"
+                                              asp-action="DeleteCategory"
+                                              method="post"
+                                              class="d-inline"
+                                              onsubmit="return confirm('Delete category @cat.Name?');">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@cat.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-outline-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>

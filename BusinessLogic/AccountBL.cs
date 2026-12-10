@@ -37,8 +37,55 @@
             return result.Entity.Id;
         }
 
+        public async Task EnsureDefaultAdminExistsAsync()
+        {
+            string[] roles = { "Admin", "Instructor", "Student" };
+            foreach (var role in roles)
+            {
+                if (!await Role.RoleExistsAsync(role))
+                {
+                    await Role.CreateAsync(new IdentityRole(role));
+                }
+            }
+
+            var existingAdmins = await User.GetUsersInRoleAsync("Admin");
+            if (existingAdmins == null || existingAdmins.Count == 0)
+            {
+                var defaultEmail = "admin@eduhub.com";
+                var adminUser = await User.FindByEmailAsync(defaultEmail);
+                if (adminUser == null)
+                {
+                    adminUser = new ApplicationUser
+                    {
+                        FullName = "EduHub Administrator",
+                        UserName = "admin",
+                        Email = defaultEmail,
+                        EmailConfirmed = true
+                    };
+                    var createResult = await User.CreateAsync(adminUser, "Admin@123");
+                    if (createResult.Succeeded)
+                    {
+                        await User.AddToRoleAsync(adminUser, "Admin");
+                    }
+                }
+                else if (!await User.IsInRoleAsync(adminUser, "Admin"))
+                {
+                    await User.AddToRoleAsync(adminUser, "Admin");
+                }
+            }
+        }
+
+        public async Task<bool> IsAdminAsync(string email)
+        {
+            if (string.IsNullOrWhiteSpace(email)) return false;
+            var user = await User.FindByEmailAsync(email.Trim());
+            return user != null && await User.IsInRoleAsync(user, "Admin");
+        }
+
         public async Task<string> SignInUser(LoginViewModel model)
         {
+            await EnsureDefaultAdminExistsAsync();
+
             var user = await User.FindByEmailAsync(model.Email);
 
             if (user == null)
@@ -49,6 +96,9 @@
                 model.Password,
                 lockoutOnFailure: false
             );
+
+            if (result.IsLockedOut)
+                return "LockedOut";
 
             if (!result.Succeeded)
                 return "InvalidPassword";

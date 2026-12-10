@@ -1,0 +1,194 @@
+@model AdminSalesReportViewModel
+@{
+    Layout = "~/Views/Shared/Admin_Layout.cshtml";
+    ViewData["Title"] = "Sales Reports & Revenue";
+    ViewData["Subtitle"] = "Track Stripe transactions, platform commission, instructor payouts, and category revenue";
+}
+
+<!-- Revenue KPIs -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Gross Revenue</div>
+            <div class="kpi-value text-primary">$@Model.GrossRevenue.ToString("N2")</div>
+            <div class="small text-muted">@Model.PaidOrdersCount paid orders · @Model.TotalPaidCoursesSold courses sold</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Platform Commission (@Model.CommissionPercent%)</div>
+            <div class="kpi-value text-success">$@Model.PlatformCommission.ToString("N2")</div>
+            <div class="small text-muted">Configured in Platform Settings</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Instructor Net Payouts</div>
+            <div class="kpi-value text-info">$@Model.InstructorPayouts.ToString("N2")</div>
+            <div class="small text-muted">Across @Model.InstructorEarnings.Count instructors</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card">
+            <div class="kpi-label">Average Order Value</div>
+            <div class="kpi-value">$@Model.AverageOrderValue.ToString("N2")</div>
+            <div class="small text-muted">Free enrollments: @Model.TotalFreeEnrollments</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters & CSV Export -->
+<div class="admin-card p-3 p-md-4 mb-4">
+    <form asp-controller="Admin" asp-action="Sales" method="get" class="row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">From Date</label>
+            <input type="date" name="fromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">To Date</label>
+            <input type="date" name="toDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Status</label>
+            <select name="status" class="form-select">
+                <option value="All" selected="@(Model.StatusFilter == "All")">All</option>
+                <option value="Paid" selected="@(Model.StatusFilter == "Paid")">Paid</option>
+                <option value="Pending" selected="@(Model.StatusFilter == "Pending")">Pending</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small fw-semibold">Search</label>
+            <input type="text" name="search" value="@Model.Search" class="form-control" placeholder="Buyer or course..." />
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Apply</button>
+            <a asp-controller="Admin" asp-action="ExportSalesCsv"
+               asp-route-fromDate="@Model.FromDate?.ToString("yyyy-MM-dd")"
+               asp-route-toDate="@Model.ToDate?.ToString("yyyy-MM-dd")"
+               asp-route-status="@Model.StatusFilter"
+               asp-route-search="@Model.Search"
+               class="btn btn-outline-success" title="Export CSV">
+                <i class="bi bi-download"></i>
+            </a>
+        </div>
+    </form>
+</div>
+
+<!-- Orders Table -->
+<div class="admin-card p-3 p-md-4 mb-4">
+    <h5 class="fw-bold mb-3">Order Transactions (@Model.Orders.Count)</h5>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Date</th>
+                    <th>Student</th>
+                    <th>Purchased Courses</th>
+                    <th>Stripe Session</th>
+                    <th>Status</th>
+                    <th class="text-end">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Orders.Any())
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">No transactions match the selected filters.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var o in Model.Orders)
+                    {
+                        <tr>
+                            <td class="fw-semibold">#@o.OrderId</td>
+                            <td class="small">@o.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>
+                                <div class="fw-semibold small">@o.StudentName</div>
+                                <div class="text-muted" style="font-size: 0.74rem;">@o.StudentEmail</div>
+                            </td>
+                            <td class="small">
+                                @foreach (var item in o.Items)
+                                {
+                                    <div>@item.CourseTitle <span class="text-muted">($@item.Price.ToString("N2"))</span></div>
+                                }
+                            </td>
+                            <td class="small text-muted text-truncate" style="max-width: 140px;" title="@o.StripeSessionId">
+                                @o.StripeSessionId
+                            </td>
+                            <td><span class="badge bg-success-subtle text-success">@o.PaymentStatus</span></td>
+                            <td class="text-end fw-bold">$@o.TotalAmount.ToString("N2")</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Breakdown Tables -->
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="admin-card p-3 p-md-4 h-100">
+            <h5 class="fw-bold mb-3">Revenue by Category</h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Category</th>
+                            <th>Courses</th>
+                            <th>Enrollments</th>
+                            <th class="text-end">Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var cat in Model.RevenueByCategory)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@cat.CategoryName</td>
+                                <td>@cat.CoursesCount</td>
+                                <td>@cat.EnrollmentsCount</td>
+                                <td class="text-end fw-bold">$@cat.Revenue.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="admin-card p-3 p-md-4 h-100">
+            <h5 class="fw-bold mb-3">Instructor Earnings Breakdown</h5>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Instructor</th>
+                            <th>Courses</th>
+                            <th>Students</th>
+                            <th class="text-end">Gross</th>
+                            <th class="text-end">Net Payout</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var inst in Model.InstructorEarnings)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">@inst.InstructorName</div>
+                                    <div class="small text-muted">@inst.Expertise</div>
+                                </td>
+                                <td>@inst.CoursesCount</td>
+                                <td>@inst.StudentsCount</td>
+                                <td class="text-end">$@inst.GrossRevenue.ToString("N2")</td>
+                                <td class="text-end fw-bold text-success">$@inst.NetEarnings.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

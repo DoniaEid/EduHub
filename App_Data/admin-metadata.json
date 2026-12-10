@@ -1,0 +1,141 @@
+{
+  "CourseApprovals": {
+    "1": {
+      "CourseId": 1,
+      "Status": "Approved",
+      "ReviewNotes": null,
+      "ReviewedBy": "eduhub@eduhub.com",
+      "ReviewedAt": "2026-12-10T19:39:47.7678591Z",
+      "IsFeatured": false
+    }
+  },
+  "Tags": [
+    {
+      "Id": 1,
+      "Name": "Bestseller",
+      "Slug": "bestseller",
+      "Color": "#2563EB"
+    },
+    {
+      "Id": 2,
+      "Name": "Career Track",
+      "Slug": "career-track",
+      "Color": "#7C3AED"
+    },
+    {
+      "Id": 3,
+      "Name": "Hands-On",
+      "Slug": "hands-on",
+      "Color": "#059669"
+    },
+    {
+      "Id": 4,
+      "Name": "Beginner Friendly",
+      "Slug": "beginner-friendly",
+      "Color": "#0891B2"
+    },
+    {
+      "Id": 5,
+      "Name": "AI \u0026 Data",
+      "Slug": "ai-data",
+      "Color": "#DB2777"
+    },
+    {
+      "Id": 6,
+      "Name": "Certificate Included",
+      "Slug": "certificate-included",
+      "Color": "#D97706"
+    }
+  ],
+  "CourseTags": {},
+  "Settings": {
+    "PlatformName": "EduHub",
+    "PlatformTagline": "Unlock Your Potential Through Learning",
+    "SupportEmail": "support@eduhub.com",
+    "Currency": "USD",
+    "PlatformCommissionPercent": 20,
+    "TaxRatePercent": 0,
+    "AllowPublicRegistration": true,
+    "RequireCourseApproval": true,
+    "MaintenanceMode": false,
+    "EnableCertificates": true,
+    "CertificateIssuerName": "EduHub Academy",
+    "MaxVideoUploadSizeMb": 500,
+    "StripeMode": "Test",
+    "EnableReviewsModeration": false
+  },
+  "AuditLogs": [
+    {
+      "Id": 9,
+      "Timestamp": "2026-12-10T19:39:47.8519304Z",
+      "AdminEmail": "eduhub@eduhub.com",
+      "Action": "Course Approved",
+      "Target": "C# and ASP.NET Core",
+      "Details": null
+    },
+    {
+      "Id": 8,
+      "Timestamp": "2026-12-10T19:39:06.2943859Z",
+      "AdminEmail": "eduhub@eduhub.com",
+      "Action": "Course Rejected",
+      "Target": "C# and ASP.NET Core",
+      "Details": null
+    },
+    {
+      "Id": 7,
+      "Timestamp": "2026-12-10T19:26:47.9376826Z",
+      "AdminEmail": "eduhub@eduhub.com",
+      "Action": "Delete Category",
+      "Target": "IR",
+      "Details": null
+    },
+    {
+      "Id": 6,
+      "Timestamp": "2026-12-10T17:57:45.1938584Z",
+      "AdminEmail": "eduhub@eduhub.com",
+      "Action": "Delete User",
+      "Target": "admin@eduhub.com",
+      "Details": "User deleted"
+    },
+    {
+      "Id": 5,
+      "Timestamp": "2026-12-10T17:57:40.6839701Z",
+      "AdminEmail": "eduhub@eduhub.com",
+      "Action": "Delete User",
+      "Target": "admin2@eduhub.com",
+      "Details": "User deleted"
+    },
+    {
+      "Id": 4,
+      "Timestamp": "2026-12-10T16:49:18.1667729Z",
+      "AdminEmail": "admin@eduhub.com",
+      "Action": "Unfeature Course",
+      "Target": "C# and ASP.NET Core",
+      "Details": null
+    },
+    {
+      "Id": 3,
+      "Timestamp": "2026-12-10T16:48:22.5211967Z",
+      "AdminEmail": "admin@eduhub.com",
+      "Action": "Feature Course",
+      "Target": "C# and ASP.NET Core",
+      "Details": null
+    },
+    {
+      "Id": 2,
+      "Timestamp": "2026-12-10T16:37:25.4082835Z",
+      "AdminEmail": "admin@eduhub.com",
+      "Action": "Suspend User",
+      "Target": "mona@gmail.com",
+      "Details": "Account locked"
+    },
+    {
+      "Id": 1,
+      "Timestamp": "2026-12-10T16:18:11.9518447Z",
+      "AdminEmail": "admin@eduhub.com",
+      "Action": "Create Category",
+      "Target": "IR",
+      "Details": null
+    }
+  ]
+}

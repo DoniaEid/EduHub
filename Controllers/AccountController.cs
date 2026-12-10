@@ -69,10 +69,18 @@ namespace EduHub.Controllers
             var result = await accountBL.SignInUser(model);
 
             if (result == "Success")
+            {
+                if (await accountBL.IsAdminAsync(model.Email))
+                    return RedirectToAction("Index", "Admin");
+
                 return RedirectToAction("Index", "Home");
+            }
 
             if (result == "NotFound")
                 ModelState.AddModelError("", "User does not exist.");
+
+            else if (result == "LockedOut")
+                ModelState.AddModelError("", "This account has been suspended.");
 
             else if (result == "InvalidPassword")
                 ModelState.AddModelError("", "Incorrect password.");

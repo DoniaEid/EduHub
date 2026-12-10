@@ -1526,14 +1526,12 @@
 }
 
 
-/* Certificate button - locked */
 .certificate-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
     box-shadow: none;
 }
 
-/* Certificate button - course completed */
 .certificate-btn.completed {
     opacity: 1;
     cursor: pointer;

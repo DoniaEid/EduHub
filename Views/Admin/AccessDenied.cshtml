@@ -1,0 +1,22 @@
+@{
+    Layout = "~/Views/Shared/Account_Layout.cshtml";
+    ViewData["Title"] = "Access Denied";
+}
+
+<main class="auth-card" style="max-width: 640px;">
+    <section class="form-side" style="width: 100%; text-align: center; padding: 3rem 2rem;">
+        <div style="font-size: 3rem; color: #ef4444; margin-bottom: 1rem;">
+            <i class="fa-solid fa-lock"></i>
+        </div>
+        <h1>Access Denied</h1>
+        <p class="sub">You need Administrator privileges to access the EduHub Admin Console.</p>
+        <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap;">
+            <a asp-controller="Account" asp-action="Login" class="btn-primary" style="text-decoration: none; padding: 0.75rem 1.5rem;">
+                Sign In
+            </a>
+            <a asp-controller="Home" asp-action="Index" class="pill-btn" style="text-decoration: none; padding: 0.75rem 1.5rem;">
+                Back to Home
+            </a>
+        </div>
+    </section>
+</main>
