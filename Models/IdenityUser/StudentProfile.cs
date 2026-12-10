@@ -19,5 +19,8 @@
 
         public List<Notes> Notes { get; set; } = new List<Notes>();
 
+        public ICollection<Certificate> Certificates { get; set; }
+
+
     }
 }

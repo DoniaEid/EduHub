@@ -42,6 +42,7 @@
         public List<FavouriteCourse> FavouriteCourses { get; set; }
 
         public List<ReviewCourse> CourseReviews { get; set; }
+        public ICollection<Certificate> Certificates { get; set; }
 
 
 

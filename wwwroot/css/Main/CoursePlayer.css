@@ -1524,3 +1524,27 @@
 .announcement-file:hover {
     opacity: 0.8;
 }
+
+
+/* Certificate button - locked */
+.certificate-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Certificate button - course completed */
+.certificate-btn.completed {
+    opacity: 1;
+    cursor: pointer;
+    background: #16a34a;
+    color: white;
+    box-shadow: 0 0 10px rgba(22, 163, 74, 0.6);
+    transition: all 0.3s ease;
+}
+
+    .certificate-btn.completed:hover {
+        background: #15803d;
+        box-shadow: 0 0 18px rgba(22, 163, 74, 0.9);
+        transform: translateY(-2px);
+    }

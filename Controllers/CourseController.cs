@@ -85,11 +85,10 @@ namespace EduHub.Controllers
             return View(course);
         }
 
-    
+
         [HttpPost]
-        [Authorize]
         public async Task<IActionResult> UpdateLessonProgress(
-            UpdateLessonProgressViewModel model)
+     UpdateLessonProgressViewModel model)
         {
             try
             {
@@ -98,10 +97,15 @@ namespace EduHub.Controllers
                     User
                 );
 
+                var courseProgress = await _courseBL.GetCourseProgressAsync(
+                    model.EnrollmentId
+                );
+
                 return Json(new
                 {
                     success = true,
-                    lessonProgressId = result
+                    lessonProgressId = result,
+                    courseProgress = courseProgress
                 });
             }
             catch (UnauthorizedAccessException)
@@ -118,7 +122,7 @@ namespace EduHub.Controllers
             }
         }
 
-        
+
         [HttpPost]
         [Authorize]
         public async Task<IActionResult> AddNote(
@@ -164,9 +168,7 @@ namespace EduHub.Controllers
             }
         }
 
-        // =========================
-        // Edit Note
-        // =========================
+     
         [HttpPost]
         [Authorize]
         public async Task<IActionResult> EditNote(
@@ -263,7 +265,57 @@ namespace EduHub.Controllers
 
 
 
+        [HttpPost]
+        [Authorize]
+        public async Task<IActionResult> GetCertificate(int courseId)
+        {
+            try
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
+                if (string.IsNullOrEmpty(userId))
+                    return Unauthorized();
+
+                var studentId = await _courseBL.GetStudentIdAsync(userId);
+
+                if (studentId == 0)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Student profile not found."
+                    });
+                }
+
+                var certificateUrl = await _courseBL.AddCertification(
+                    courseId,
+                    studentId
+                );
+
+                if (string.IsNullOrEmpty(certificateUrl))
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Certificate could not be generated. Make sure you completed the course."
+                    });
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    certificateUrl = certificateUrl
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
 
 
 

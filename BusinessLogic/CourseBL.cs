@@ -1,21 +1,31 @@
-﻿
-using EduHub.Models;
-using EduHub.ViewModels;
-using Microsoft.EntityFrameworkCore;
-using System.Security.Claims;
+﻿using System.Net.Http.Headers;
+using System.Text.Json;
+using EduHub.Services;
 
 namespace EduHub.BusinessLogic
 {
     public class CourseBL
     {
         private readonly EduHub.ApplicationDBContext.EduHubDbContext _context;
+        private readonly IHttpClientFactory _httpClientFactory;
+        private readonly IConfiguration _configuration;
+        private readonly CertificatePdfService _certificatePdfService;
+        private readonly IWebHostEnvironment _environment;
 
-        public CourseBL(EduHub.ApplicationDBContext.EduHubDbContext context)
+        public CourseBL(
+            EduHub.ApplicationDBContext.EduHubDbContext context,
+            IHttpClientFactory httpClientFactory,
+            IConfiguration configuration,
+            CertificatePdfService certificatePdfService,
+            IWebHostEnvironment environment)
         {
             _context = context;
+            _httpClientFactory = httpClientFactory;
+            _configuration = configuration;
+            _certificatePdfService = certificatePdfService;
+            _environment = environment;
         }
 
-        // ================= ADD REVIEW =================
 
         public async Task<bool> AddReviewAsync(
             int courseId,
@@ -53,8 +63,6 @@ namespace EduHub.BusinessLogic
         }
 
 
-        // ================= GET COURSE DETAILS =================
-
         public async Task<Course?> GetCourseDetailsAsync(int id)
         {
             return await _context.Courses
@@ -70,8 +78,6 @@ namespace EduHub.BusinessLogic
         }
 
 
-        // ================= CHECK ENROLLMENT =================
-
         public async Task<bool> IsStudentEnrolledAsync(int courseId, string userId)
         {
             var student = await _context.Set<StudentProfile>()
@@ -85,8 +91,6 @@ namespace EduHub.BusinessLogic
                                e.StudentId == student.Id);
         }
 
-
-        // ================= CONTAIN COURSE =================
 
         public async Task<CoursePlayerViewModel> ContainCourse(
             int id,
@@ -128,8 +132,6 @@ namespace EduHub.BusinessLogic
         }
 
 
-        // ================= GET ENROLLMENT ID =================
-
         public async Task<int> GetEnrollmentIdAsync(
             int id,
             ClaimsPrincipal user)
@@ -155,8 +157,6 @@ namespace EduHub.BusinessLogic
         }
 
 
-        // ================= UPDATE LESSON PROGRESS =================
-
         public async Task<int> UpdateLessonProgressAsync(
             UpdateLessonProgressViewModel model,
             ClaimsPrincipal user)
@@ -174,7 +174,6 @@ namespace EduHub.BusinessLogic
             if (studentId == 0)
                 throw new UnauthorizedAccessException();
 
-            // Check enrollment belongs to the logged-in student
             var enroll = await _context.CourseEnrollments
                 .FirstOrDefaultAsync(e =>
                     e.Id == model.EnrollmentId &&
@@ -184,7 +183,6 @@ namespace EduHub.BusinessLogic
             if (enroll == null)
                 throw new UnauthorizedAccessException();
 
-            // Get all lessons belonging to this course
             var lessonIds = await _context.Section
                 .Where(s => s.CourseId == model.CourseId)
                 .SelectMany(s => s.Lessons)
@@ -269,11 +267,111 @@ namespace EduHub.BusinessLogic
 
             await _context.SaveChangesAsync();
 
+            if (enroll.ProgressPercentage == 100 &&
+                enroll.CompletionDate == null)
+            {
+                enroll.CompletionDate = DateTime.UtcNow;
+                await _context.SaveChangesAsync();
+            }
+
             return lesson.Id;
         }
 
 
-        // ================= GET COURSE PROGRESS =================
+
+
+        // Create and save certificate
+        public async Task<string?> AddCertification(
+            int courseId,
+            int studentId)
+        {
+            // Get course and instructor
+            var course = await _context.Courses
+                .Include(c => c.Instructor)
+                    .ThenInclude(i => i.User)
+                .FirstOrDefaultAsync(c => c.Id == courseId);
+
+            if (course == null || course.Instructor?.User == null)
+                return null;
+
+            // Get student
+            var student = await _context.StudentProfiles
+                .Include(s => s.User)
+                .FirstOrDefaultAsync(s => s.Id == studentId);
+
+            if (student?.User == null)
+                return null;
+
+            // Check enrollment and completion
+            var enrollment = await _context.CourseEnrollments
+                .FirstOrDefaultAsync(e =>
+                    e.CourseId == courseId &&
+                    e.StudentId == studentId);
+
+            if (enrollment == null ||
+                enrollment.ProgressPercentage < 100)
+                return null;
+
+            // Prevent duplicate certificate
+            var existingCertificate = await _context.Certificate
+                .FirstOrDefaultAsync(c =>
+                    c.StudentId == studentId &&
+                    c.CourseId == courseId);
+
+            if (existingCertificate != null)
+                return existingCertificate.CertificateUrl;
+
+            // Generate PDF using QuestPDF
+            var issuedAt = DateTime.UtcNow;
+
+            var pdfBytes = _certificatePdfService.GenerateCertificate(
+                student.User.FullName,
+                course.Title,
+                course.Instructor.User.FullName,
+                issuedAt
+            );
+
+            // Save PDF inside wwwroot/Certificates
+            var certificatesFolder = Path.Combine(
+                _environment.WebRootPath ?? Path.Combine(
+                    _environment.ContentRootPath,
+                    "wwwroot"),
+                "Certificates"
+            );
+
+            Directory.CreateDirectory(certificatesFolder);
+
+            var fileName = $"Certificate_{Guid.NewGuid()}.pdf";
+
+            var filePath = Path.Combine(
+                certificatesFolder,
+                fileName
+            );
+
+            await File.WriteAllBytesAsync(filePath, pdfBytes);
+
+            var certificateUrl = $"/Certificates/{fileName}";
+
+            // Save certificate information in database
+            var certificate = new Certificate
+            {
+                StudentId = studentId,
+                CourseId = courseId,
+                CourseName = course.Title,
+                InstructorName = course.Instructor.User.FullName,
+                CertifierCredentialId = null,
+                CertificateUrl = certificateUrl,
+                IssuedAt = issuedAt
+            };
+
+            _context.Certificate.Add(certificate);
+
+            await _context.SaveChangesAsync();
+
+            return certificateUrl;
+        }
+
+
 
         public async Task<double> GetCourseProgressAsync(int enrollmentId)
         {
@@ -285,13 +383,6 @@ namespace EduHub.BusinessLogic
             return progress;
         }
 
-
-        // =====================================================
-        //                       NOTES
-        // =====================================================
-
-
-        // ================= ADD NOTE =================
 
         public async Task<Notes?> AddNote(
             int lessonId,
@@ -331,7 +422,6 @@ namespace EduHub.BusinessLogic
 
             return newNote;
         }
-
 
 
         public async Task<bool> EditNote(
@@ -407,7 +497,7 @@ namespace EduHub.BusinessLogic
         {
             return _context.CourseAnnouncements
                 .AsNoTracking()
-                .Where(a => a.LessonId== lessonId)
+                .Where(a => a.LessonId == lessonId)
                 .OrderByDescending(a => a.CreatedAt)
                 .Select(a => new
                 {
@@ -419,5 +509,16 @@ namespace EduHub.BusinessLogic
                 .ToList();
         }
 
+
+
+
+
+        public async Task<int> GetStudentIdAsync(string userId)
+        {
+            return await _context.StudentProfiles
+                .Where(s => s.UserId == userId)
+                .Select(s => s.Id)
+                .FirstOrDefaultAsync();
+        }
     }
 }

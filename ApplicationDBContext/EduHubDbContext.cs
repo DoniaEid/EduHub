@@ -18,6 +18,7 @@ namespace EduHub.ApplicationDBContext
         public DbSet<LessonProgress> LessonProgress { get; set; }
         public DbSet<Notes> Notes { get; set; }
         public DbSet<CourseAnnouncement> CourseAnnouncements { get; set; }
+        public DbSet<Certificate> Certificate{ get; set; }
 
         public DbSet<Lesson> Lesson{ get; set; }
         public EduHubDbContext(
@@ -84,7 +85,21 @@ namespace EduHub.ApplicationDBContext
                 .HasForeignKey(ca => ca.LessonId)
                 .OnDelete(DeleteBehavior.NoAction);
 
+
+            modelBuilder.Entity<Certificate>()
+                         .HasOne(c => c.Student)
+                         .WithMany(s => s.Certificates)
+                         .HasForeignKey(c => c.StudentId)
+                         .OnDelete(DeleteBehavior.Cascade);
+
+
+
+     
+
         }
+
+
+
 
 
 

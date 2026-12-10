@@ -17,10 +17,51 @@ namespace EduHub.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+            modelBuilder.Entity("Certificate", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("CertificateUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CertifierCredentialId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("CourseId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CourseName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("InstructorName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("IssuedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("StudentId");
+
+                    b.ToTable("Certificate");
+                });
 
             modelBuilder.Entity("EduHub.Models.Category", b =>
                 {
@@ -709,6 +750,23 @@ namespace EduHub.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("Certificate", b =>
+                {
+                    b.HasOne("EduHub.Models.Course", "Course")
+                        .WithMany("Certificates")
+                        .HasForeignKey("CourseId");
+
+                    b.HasOne("EduHub.Models.IdenityUser.StudentProfile", "Student")
+                        .WithMany("Certificates")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("Student");
+                });
+
             modelBuilder.Entity("EduHub.Models.Course", b =>
                 {
                     b.HasOne("EduHub.Models.Category", "Category")
@@ -974,6 +1032,8 @@ namespace EduHub.Migrations
 
             modelBuilder.Entity("EduHub.Models.Course", b =>
                 {
+                    b.Navigation("Certificates");
+
                     b.Navigation("CourseEnrollments");
 
                     b.Navigation("CourseReviews");
@@ -1006,6 +1066,8 @@ namespace EduHub.Migrations
 
             modelBuilder.Entity("EduHub.Models.IdenityUser.StudentProfile", b =>
                 {
+                    b.Navigation("Certificates");
+
                     b.Navigation("CourseEnrollments");
 
                     b.Navigation("CourseReviews");

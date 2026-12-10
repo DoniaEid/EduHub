@@ -27,10 +27,15 @@
             <span id="progressText">
                 @($"{Math.Clamp(Model.PercentageCompleted, 0.0, 100.0):F0}%")
             </span>
-
-            <button type="button" id="certificateBtn" class="btn-main" disabled>
-                Get certificate
+            <button type="button"
+                    id="certificateBtn"
+                    class="btn-main certificate-btn @(Model.PercentageCompleted >= 100 ? "completed" : "")"
+                    data-course-id="@Model.CourseId"
+                    disabled="@(Model.PercentageCompleted < 100)">
+                Get Certificate
             </button>
+
+            <div id="certificateMessage"></div>
         </div>
     </header>
 
@@ -446,7 +451,16 @@
 
                     document.getElementById('progressText').textContent =
                         `${Math.round(courseProgress)}%`;
+                    const certificateBtn =
+                        document.getElementById('certificateBtn');
 
+                    if (courseProgress >= 100) {
+                        certificateBtn.disabled = false;
+                        certificateBtn.classList.add("completed");
+                    } else {
+                        certificateBtn.disabled = true;
+                        certificateBtn.classList.remove("completed");
+                    }
                 }
 
             }).fail(function (xhr) {
@@ -1321,6 +1335,69 @@
             });
 
         }
+
+
+
+        // Get Certificate
+        $("#certificateBtn").on("click", function () {
+
+            const button = $(this);
+            const courseId = button.data("course-id");
+            const message = $("#certificateMessage");
+
+            if (button.prop("disabled")) return;
+
+            // Open a blank tab immediately to avoid popup blocking
+            const pdfWindow = window.open("", "_blank");
+
+            button.prop("disabled", true);
+            button.text("Generating certificate...");
+            message.text("");
+
+            $.ajax({
+                url: '@Url.Action("GetCertificate", "Course")',
+                type: "POST",
+                data: {
+                    courseId: courseId
+                },
+
+                success: function (response) {
+
+                    if (response.success && response.certificateUrl) {
+
+                        pdfWindow.location.href = response.certificateUrl;
+
+                        message.text("Your certificate is ready!");
+
+                        button.text("Certificate Ready");
+
+                    } else {
+
+                        pdfWindow.close();
+
+                        message.text(
+                            response.message || "Could not generate certificate."
+                        );
+
+                        button.prop("disabled", false);
+                        button.text("Get Certificate");
+                    }
+                },
+
+                error: function (xhr) {
+
+                    pdfWindow.close();
+
+                    message.text(
+                        xhr.responseJSON?.message ||
+                        "Something went wrong while generating the certificate."
+                    );
+
+                    button.prop("disabled", false);
+                    button.text("Get Certificate");
+                }
+            });
+        });
 
     </script>
 }
