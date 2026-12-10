@@ -1,0 +1,104 @@
+﻿@model EduHub.ViewModels.InstructorDashboardViewModel
+
+@{
+    ViewData["Title"] = "Instructor Dashboard";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold m-0">Instructor Dashboard</h2>
+        <a asp-action="CreateCourse" class="btn btn-primary fw-bold px-4 py-2" style="border-radius: 8px; background: linear-gradient(135deg, #1d4ed8 0%, #2563eb 45%, #06b6d4 100%); border: none;">
+            <i class="bi bi-plus-lg me-2"></i> Create New Course
+        </a>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-4" style="border-radius: 12px; background: #fff;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted fw-bold mb-1">Total Students</p>
+                        <h3 class="fw-bold m-0">@Model.TotalStudents</h3>
+                    </div>
+                    <div style="width: 50px; height: 50px; border-radius: 50%; background: #e0e7ff; display: flex; align-items: center; justify-content: center; color: #4f46e5; font-size: 24px;">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-4" style="border-radius: 12px; background: #fff;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted fw-bold mb-1">Total Revenue</p>
+                        <h3 class="fw-bold m-0">$@Model.TotalRevenue.ToString("0.00")</h3>
+                    </div>
+                    <div style="width: 50px; height: 50px; border-radius: 50%; background: #dcfce7; display: flex; align-items: center; justify-content: center; color: #16a34a; font-size: 24px;">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-4" style="border-radius: 12px; background: #fff;">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <p class="text-muted fw-bold mb-1">Active Courses</p>
+                        <h3 class="fw-bold m-0">@Model.ActiveCourses</h3>
+                    </div>
+                    <div style="width: 50px; height: 50px; border-radius: 50%; background: #fef3c7; display: flex; align-items: center; justify-content: center; color: #d97706; font-size: 24px;">
+                        <i class="bi bi-book-half"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- My Courses Table -->
+    <h4 class="fw-bold mb-3">My Courses</h4>
+    <div class="card shadow-sm border-0" style="border-radius: 12px;">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Course Title</th>
+                        <th>Status</th>
+                        <th>Price</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.MyCourses.Any())
+                    {
+                        foreach (var course in Model.MyCourses)
+                        {
+                            <tr>
+                                <td class="fw-bold">@course.Title</td>
+                                <td>
+                                    <span class="badge @(course.Status == "Published" ? "bg-success" : "bg-secondary")">
+                                        @course.Status
+                                    </span>
+                                </td>
+                                <td>@(course.IsFree ? "Free" : $"${course.BasePrice}")</td>
+                                <td>
+                                    <a asp-action="ManageCurriculum" asp-route-id="@course.Id" class="btn btn-sm btn-outline-primary">Manage</a>
+                                      <form asp-action="DeleteCourse" asp-route-id="@course.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this course? This cannot be undone.');">
+                                             <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
+                                     
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-4">You haven't created any courses yet.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

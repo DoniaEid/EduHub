@@ -35,6 +35,7 @@ namespace EduHub.BusinessLogic
                                 Isfree = c.IsFree,
                                 ImageUrl = c.ImageUrl
                             });
+
         }
 
         // Get All Categories
@@ -67,6 +68,7 @@ namespace EduHub.BusinessLogic
        int pageSize,
        out int count)
         {
+
             IQueryable<Course> Courses =
                 _context.Courses.AsNoTracking();
 
@@ -93,7 +95,7 @@ namespace EduHub.BusinessLogic
             if (!string.IsNullOrEmpty(Filters.Title))
                 Courses = Courses.Where(c =>
                     c.Title.Contains(Filters.Title));
-
+            Courses = Courses.Where(c => c.Status == "Published");
             count = Courses.Count();
 
             return GetCoursesCards(Courses)

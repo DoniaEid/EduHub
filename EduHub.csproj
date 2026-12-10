@@ -7,9 +7,6 @@
     <UserSecretsId>27c43010-1d48-4b4e-ba14-404ecfa1e6e9</UserSecretsId>
   </PropertyGroup>
 
-  <ItemGroup>
-    <Compile Include="E:\Program.cs" Link="Program.cs" />
-  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.Google" Version="10.0.0" />
@@ -22,6 +19,12 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Stripe.net" Version="53.2.0" />
+    <PackageReference Include="TagLibSharp" Version="2.3.0" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <Folder Include="wwwroot\Resources\" />
   </ItemGroup>
 
 </Project>

@@ -39,7 +39,8 @@ namespace EduHub
             builder.Services.AddScoped<CartBL>();
             builder.Services.AddScoped<WishlistBL>();
             builder.Services.AddScoped<CourseBL>();
-
+            builder.Services.AddScoped<InstructorBL>();
+            builder.Services.AddScoped<QuizBL>();
             // Session
             builder.Services.AddSession(options =>
             {

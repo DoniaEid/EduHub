@@ -12,6 +12,8 @@
 
         public string Level { get; set; }
 
+        public string Status { get; set; } = "Draft"; 
+
         public string ImageUrl { get; set; }
 
         public decimal BasePrice { get; set; }

@@ -26,6 +26,9 @@
             <span id="progressText">
                 @($"{Math.Clamp(Model.PercentageCompleted, 0.0, 100.0):F0}%")
             </span>
+            <a asp-controller="Quiz" asp-action="TakeQuiz" asp-route-courseId="@Model.CourseId" class="btn btn-warning fw-bold text-dark">
+                <i class="bi bi-patch-question-fill"></i> Take Final Quiz
+            </a>
 
             <button type="button" id="certificateBtn" class="btn-main" disabled>
                 Get certificate
@@ -66,6 +69,7 @@
 
             <section class="tab-panel" id="overview">
                 <p id="lessonDesc"></p>
+                <div id="resourceContainer" class="mt-3"></div>
             </section>
 
             <section class="tab-panel" id="notes" hidden>
@@ -129,6 +133,7 @@
                                         data-title="@lesson.Title"
                                         data-description="@lesson.Description"
                                         data-video-url="@lesson.VideoUrl"
+                                        data-resource-url="@lesson.ResourceUrl"
                                         data-watched-seconds="@watchedSeconds"
                                         data-progress-percentage="@percentage">
 
@@ -329,7 +334,7 @@
             });
         }
 
-        // Load lesson and restore saved playback position
+        // Load lesson, restore saved playback position, and render description + PDF resource
         function loadLesson(lessonElement) {
 
             const fileName = lessonElement.dataset.videoUrl;
@@ -351,10 +356,39 @@
                 : `/videos/${encodeURIComponent(fileName)}`;
 
             document.getElementById('lessonTitle').textContent =
-                lessonElement.dataset.title;
+                lessonElement.dataset.title || '';
 
-            document.getElementById('lessonDesc').textContent =
-                lessonElement.dataset.description || '';
+            const descEl = document.getElementById('lessonDesc');
+            if (descEl) {
+                descEl.textContent =
+                    lessonElement.dataset.description || 'No description available for this lesson.';
+            }
+
+            const resourceUrl = (lessonElement.dataset.resourceUrl || '').trim();
+            const resourceContainer = document.getElementById('resourceContainer');
+            if (resourceContainer) {
+                if (resourceUrl) {
+                    const href = resourceUrl.startsWith('/')
+                        ? resourceUrl
+                        : `/Resources/${encodeURIComponent(resourceUrl)}`;
+
+                    const link = document.createElement('a');
+                    link.href = href;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.className = 'btn btn-outline-primary btn-sm mt-2';
+
+                    const icon = document.createElement('i');
+                    icon.className = 'bi bi-file-earmark-pdf';
+
+                    link.appendChild(icon);
+                    link.appendChild(document.createTextNode(' Download Resource'));
+
+                    resourceContainer.replaceChildren(link);
+                } else {
+                    resourceContainer.replaceChildren();
+                }
+            }
 
             document.querySelectorAll('.lesson-item').forEach(item => {
                 item.classList.remove('active');
@@ -369,8 +403,10 @@
 
                 section.classList.add('open');
 
-                section.querySelector('.section-header')
-                    .setAttribute('aria-expanded', 'true');
+                const header = section.querySelector('.section-header');
+                if (header) {
+                    header.setAttribute('aria-expanded', 'true');
+                }
             }
 
             isRestoringPosition = true;

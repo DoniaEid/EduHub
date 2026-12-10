@@ -10,6 +10,10 @@ namespace EduHub.ApplicationDBContext
         public DbSet<FavouriteCourse> FavouriteCourses { get; set; }
         public DbSet<CourseEnrollment> CourseEnrollments { get; set; }
         public DbSet<StudentProfile> StudentProfile { get; set; }
+        public DbSet<Quiz> Quizzes { get; set; }
+        public DbSet<Question> Questions { get; set; }
+        public DbSet<QuizAttempt> QuizAttempts { get; set; }
+        public DbSet<InstructorProfile> InstructorProfiles { get; set; }
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
         public DbSet<Section> Section { get; set; }
@@ -48,7 +52,17 @@ namespace EduHub.ApplicationDBContext
             .HasForeignKey(f => f.StudentId)
             .OnDelete(DeleteBehavior.NoAction);
 
+            modelBuilder.Entity<Quiz>()
+            .HasOne(q => q.Course)
+            .WithMany()
+            .HasForeignKey(q => q.CourseId)
+            .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<QuizAttempt>()
+              .HasOne(qa => qa.Student)
+              .WithMany()
+              .HasForeignKey(qa => qa.StudentId)
+              .OnDelete(DeleteBehavior.NoAction);
 
 
             modelBuilder.Entity<ReviewCourse>()

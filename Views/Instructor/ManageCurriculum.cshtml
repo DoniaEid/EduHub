@@ -1,0 +1,130 @@
+﻿@model EduHub.Models.Course
+
+@{
+    ViewData["Title"] = "Curriculum: " + Model.Title;
+}
+
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold m-0">Curriculum Builder</h2>
+            <p class="text-muted m-0">Course: @Model.Title</p>
+            @if (Model.Status == "Draft")
+            {
+                <form asp-action="PublishCourse" method="post" class="mt-2">
+                    <input type="hidden" name="courseId" value="@Model.Id" />
+                    <button type="submit" class="btn btn-success fw-bold"><i class="bi bi-globe"></i> Publish Course Now</button>
+                </form>
+            }
+            else
+            {
+                <span class="badge bg-success mt-2">Published</span>
+            }
+        </div>
+        <a asp-action="Dashboard" class="btn btn-outline-secondary">Back to Dashboard</a>
+        <a asp-action="ManageQuiz" asp-route-courseId="@Model.Id" class="btn btn-warning fw-bold text-dark">
+            <i class="bi bi-patch-question-fill"></i> Manage Final Quiz
+        </a>
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-8">
+            <div class="accordion" id="curriculumAccordion">
+                @if (Model.Sections != null && Model.Sections.Any())
+                {
+                    foreach (var sec in Model.Sections.OrderBy(s => s.Order))
+                    {
+                        <div class="accordion-item mb-3 border rounded shadow-sm">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#sec-@sec.Id">
+                                    Section @sec.Order: @sec.Title
+                                </button>
+                            </h2>
+                            <div id="sec-@sec.Id" class="accordion-collapse collapse show" data-bs-parent="#curriculumAccordion">
+                                <div class="accordion-body">
+                                    <ul class="list-group mb-3">
+                                        @if (sec.Lessons != null && sec.Lessons.Any())
+                                        {
+                                            foreach (var lesson in sec.Lessons.OrderBy(l => l.Order))
+                                            {
+                                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                    <span><i class="bi bi-play-circle me-2 text-primary"></i> @lesson.Title</span>
+                                                    @if (lesson.IsPreview)
+                                                    {
+                                                        <span class="badge bg-info">Preview</span>
+                                                    }
+                                                </li>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <li class="list-group-item text-muted">No lessons yet.</li>
+                                        }
+                                    </ul>
+
+                                    <button class="btn btn-sm btn-primary" data-bs-toggle="collapse" data-bs-target="#addLesson-@sec.Id">
+                                        <i class="bi bi-plus"></i> Add Lesson to this section
+                                    </button>
+
+                                    <div class="collapse mt-3" id="addLesson-@sec.Id">
+                                        
+                                        <form asp-action="AddLesson" method="post" enctype="multipart/form-data" class="card p-3 bg-light border-0">
+                                            <input type="hidden" name="CourseId" value="@Model.Id" />
+                                            <input type="hidden" name="SectionId" value="@sec.Id" />
+
+                                            <div class="mb-2">
+                                                <label class="fw-bold">Lesson Title</label>
+                                                <input type="text" name="Title" class="form-control" required />
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="fw-bold">Description</label>
+                                                <textarea name="Description" class="form-control" rows="2" placeholder="Brief description..."></textarea>
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="fw-bold">Video File (MP4)</label>
+                                                <input type="file" name="VideoFile" class="form-control" accept="video/mp4" required />
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <label class="fw-bold">Attachment (PDF) - Optional</label>
+                                                <input type="file" name="AttachmentFile" class="form-control" accept=".pdf" />
+                                            </div>
+
+                                            <div class="mb-2 form-check">
+                                                <input type="checkbox" name="IsPreview" value="true" class="form-check-input" />
+                                                <label class="form-check-label">Available as Free Preview</label>
+                                            </div>
+                                            <button type="submit" class="btn btn-success btn-sm mt-2">Save Lesson</button>
+                                        </form>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="alert alert-info">No sections yet. Add your first section!</div>
+                }
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-4 sticky-top" style="top: 20px;">
+                <h4 class="fw-bold mb-3">Add New Section</h4>
+                <form asp-action="AddSection" method="post">
+                    <input type="hidden" name="CourseId" value="@Model.Id" />
+                    <div class="mb-3">
+                        <label class="fw-bold">Section Title</label>
+                        <input type="text" name="Title" class="form-control" required placeholder="e.g. Introduction to HTML" />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Add Section</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

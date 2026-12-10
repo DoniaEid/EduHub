@@ -69,7 +69,14 @@ namespace EduHub.Controllers
             var result = await accountBL.SignInUser(model);
 
             if (result == "Success")
+            {
+                if (User.IsInRole("Instructor"))
+                {
+                    return RedirectToAction("Dashboard", "Instructor");
+                }
+
                 return RedirectToAction("Index", "Home");
+            }
 
             if (result == "NotFound")
                 ModelState.AddModelError("", "User does not exist.");

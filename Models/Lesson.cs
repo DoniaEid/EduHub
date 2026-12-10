@@ -10,6 +10,8 @@
 
         public string VideoUrl { get; set; }
 
+        public string? ResourceUrl { get; set; } 
+
         public double DurationInSeconds { get; set; }
 
         public int Order { get; set; }
