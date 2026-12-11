@@ -4,10 +4,12 @@ namespace EduHub.BusinessLogic
     public class CoursesBL
     {
         private readonly EduHubDbContext _context;
+        private readonly IHttpContextAccessor _httpContextAccessor;
 
-        public CoursesBL(EduHubDbContext context)
+        public CoursesBL(EduHubDbContext context, IHttpContextAccessor httpContextAccessor)
         {
             _context = context;
+            _httpContextAccessor = httpContextAccessor;
         }
 
         private IQueryable<CoursesCardViewModel> GetCoursesCards(
@@ -68,8 +70,14 @@ namespace EduHub.BusinessLogic
        int pageSize,
        out int count)
         {
-            IQueryable<Course> Courses =
-                _context.Courses.AsNoTracking();
+            IQueryable<Course> Courses = 
+                _context.Courses.AsNoTracking().Where(c => c.Status == "Published");
+       
+            var userId = _httpContextAccessor.HttpContext?.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (!string.IsNullOrEmpty(userId) && _httpContextAccessor.HttpContext.User.IsInRole("Instructor"))
+            {
+                Courses = Courses.Where(c => c.Instructor.UserId != userId);
+            }
 
             if (!string.IsNullOrEmpty(Filters.Category))
                 Courses = Courses.Where(c =>
@@ -145,11 +153,15 @@ namespace EduHub.BusinessLogic
         // Get Free Courses
         public List<CoursesCardViewModel> GetFreeCourses()
         {
+
             return GetCoursesCards(
                 _context.Courses
                     .AsNoTracking()
-                    .Where(c => c.IsFree)
+                    .Where(c => c.IsFree && c.Status == "Published")
+
             ).ToList();
+
+
         }
 
         // Get Bestselling Courses
@@ -158,6 +170,7 @@ namespace EduHub.BusinessLogic
             return GetCoursesCards(
                 _context.Courses
                     .AsNoTracking()
+                    .Where(c => c.Status == "Published")
                     .OrderByDescending(c => c.CourseEnrollments.Count())
                     .Take(6)
             ).ToList();

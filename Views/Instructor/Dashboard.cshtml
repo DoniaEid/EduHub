@@ -1,0 +1,91 @@
+﻿@model EduHub.ViewModels.InstructorDashboardViewModel
+@{
+    ViewData["Title"] = "Instructor Dashboard";
+    Layout = "~/Views/Shared/_InstructorLayout.cshtml"; 
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-4" style="border-radius: 12px;">
+            <h6 class="text-muted fw-bold mb-1">Total Students</h6>
+            <h2 class="fw-bold text-primary m-0">@Model.TotalStudents</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-4" style="border-radius: 12px;">
+            <h6 class="text-muted fw-bold mb-1">Total Revenue</h6>
+            <h2 class="fw-bold text-success m-0">$@Model.TotalRevenue.ToString("0.00")</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-4" style="border-radius: 12px;">
+            <h6 class="text-muted fw-bold mb-1">Active Courses</h6>
+            <h2 class="fw-bold text-info m-0">@Model.ActiveCourses</h2>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card shadow-sm border-0 p-4" style="border-radius: 12px;">
+            <h6 class="text-muted fw-bold mb-1">Pending Approval</h6>
+            <h2 class="fw-bold text-warning m-0">@Model.MyCourses.Count(c => c.Status == "Pending")</h2>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0" style="border-radius: 12px;">
+    <div class="card-header bg-white py-3">
+        <h5 class="fw-bold m-0">My Courses</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Course Title</th>
+                    <th>Status</th>
+                    <th>Price</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.MyCourses.Any())
+                {
+                    foreach (var course in Model.MyCourses)
+                    {
+                        <tr>
+                            <td class="fw-bold">@course.Title</td>
+                            <td>
+                                <span class="badge @(course.Status == "Published" ? "bg-success" : (course.Status == "Pending" ? "bg-warning text-dark" : "bg-secondary"))">
+                                    @course.Status
+                                </span>
+                            </td>
+                            <td>@(course.IsFree ? "Free" : $"${course.BasePrice}")</td>
+                            <td>
+                                <a asp-action="ManageCurriculum" asp-route-id="@course.Id" class="btn btn-sm btn-outline-primary">Manage</a>
+                                <form asp-action="DeleteCourse" asp-route-id="@course.Id" method="post" class="d-inline" onsubmit="return confirm('Are you sure?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="4" class="text-center py-4 text-muted">No courses yet. Create one!</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

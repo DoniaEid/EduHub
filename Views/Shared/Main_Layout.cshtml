@@ -128,7 +128,15 @@
                                         </a>
                                     </li>
                                 }
-                               
+                                @if (User.IsInRole("Instructor"))
+                                {
+                                    <li>
+                                        <a class="dropdown-item fw-bold text-warning" asp-controller="Instructor" asp-action="Dashboard">
+                                            <i class="bi bi-speedometer2 me-2"></i> Instructor Dashboard
+                                        </a>
+                                    </li>
+                                    <li><hr class="dropdown-divider"></li>
+                                }
                                 @if(User.IsInRole("Student")){
 
                                     <li>

@@ -1,0 +1,42 @@
+﻿@model EduHub.ViewModels.InstructorProfileViewModel
+@{
+    ViewData["Title"] = "Edit Profile";
+}
+
+<div class="container mt-5 mb-5" style="max-width: 600px;">
+    <div class="card shadow-sm border-0 p-4">
+        <h3 class="fw-bold mb-4">Edit Profile</h3>
+        <form asp-action="EditProfile" method="post" enctype="multipart/form-data">
+            <div class="mb-3">
+                <label class="fw-bold">Full Name</label>
+                <input asp-for="FullName" class="form-control" required />
+            </div>
+            <div class="mb-3">
+                <label class="fw-bold">Profile Image URL</label>
+                <input asp-for="ProfileImage" class="form-control mb-2" placeholder="https://..." />
+
+                <label class="fw-bold">Or Upload from Device</label>
+                <input asp-for="ProfileImageFile" type="file" class="form-control" accept="image/*" />
+            </div>
+            <div class="mb-3">
+                <label class="fw-bold">Bio</label>
+                <textarea asp-for="Bio" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="fw-bold">Expertise</label>
+                    <input asp-for="Expertise" class="form-control" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="fw-bold">Years of Experience</label>
+                    <input asp-for="YearsOfExperience" type="number" class="form-control" />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="fw-bold">LinkedIn URL</label>
+                <input asp-for="LinkedIn" class="form-control" />
+            </div>
+            <button type="submit" class="btn btn-primary w-100 fw-bold">Save Changes</button>
+        </form>
+    </div>
+</div>

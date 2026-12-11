@@ -14,6 +14,8 @@
 
         public string CourseTitle { get; set; }
 
+        public bool IsQuizPassed { get; set; }
+
 
     }
 }

@@ -1,6 +1,7 @@
-using System.Globalization;
-using System.Text;
 using EduHub.Services;
+using System.Globalization;
+using System.Net.NetworkInformation;
+using System.Text;
 
 namespace EduHub.BusinessLogic
 {
@@ -379,7 +380,7 @@ namespace EduHub.BusinessLogic
 
             if (role == "Student")
             {
-                _context.StudentProfiles.Add(new StudentProfile
+                _context.StudentProfile.Add(new StudentProfile
                 {
                     UserId = newUser.Id,
                     University = request.University
@@ -430,10 +431,10 @@ namespace EduHub.BusinessLogic
 
             if (targetRoles.Contains("Student"))
             {
-                var hasStudent = await _context.StudentProfiles.AnyAsync(s => s.UserId == user.Id);
+                var hasStudent = await _context.StudentProfile.AnyAsync(s => s.UserId == user.Id);
                 if (!hasStudent)
                 {
-                    _context.StudentProfiles.Add(new StudentProfile { UserId = user.Id });
+                    _context.StudentProfile.Add(new StudentProfile { UserId = user.Id });
                     await _context.SaveChangesAsync();
                 }
             }
@@ -523,7 +524,7 @@ namespace EduHub.BusinessLogic
                 var certs = await _context.Certificate.Where(c => c.StudentId == studentId).ToListAsync();
                 _context.Certificate.RemoveRange(certs);
 
-                _context.StudentProfiles.Remove(user.StudentProfile);
+                _context.StudentProfile.Remove(user.StudentProfile);
                 await _context.SaveChangesAsync();
             }
 
@@ -608,7 +609,7 @@ namespace EduHub.BusinessLogic
 
             if (course == null) return null;
 
-            var approval = GetOrDefaultApproval(meta, course.Id);
+            var approval = GetOrDefaultApproval(meta, course.Id, course.Status);
             var tagMap = meta.Tags.ToDictionary(t => t.Id, t => t);
             meta.CourseTags.TryGetValue(course.Id, out var tagIds);
 
@@ -663,7 +664,7 @@ namespace EduHub.BusinessLogic
 
         public async Task<(bool success, string message)> UpdateCourseStatusAsync(int courseId, string status, string? reviewNotes, string adminEmail)
         {
-            var course = await _context.Courses.AsNoTracking().FirstOrDefaultAsync(c => c.Id == courseId);
+            var course = await _context.Courses.FirstOrDefaultAsync(c => c.Id == courseId);
             if (course == null) return (false, "Course not found.");
 
             if (!CourseApprovalStatuses.All.Contains(status))
@@ -681,7 +682,21 @@ namespace EduHub.BusinessLogic
                 record.ReviewedBy = adminEmail;
                 record.ReviewedAt = DateTime.UtcNow;
             });
+            if (status == CourseApprovalStatuses.Approved)
+            {
+                course.Status = "Published";
+            }
+            else if (status == CourseApprovalStatuses.Pending)
+            {
+                course.Status = "Pending";
+            }
+            else if (status == CourseApprovalStatuses.Rejected || status == CourseApprovalStatuses.ChangesRequested)
+            {
+                course.Status = "Draft"; 
+            }
 
+            _context.Courses.Update(course);
+            await _context.SaveChangesAsync();
             _metadataStore.AddAuditLog(adminEmail, $"Course {status}", course.Title, reviewNotes);
             return (true, $"Course '{course.Title}' marked as {status}.");
         }
@@ -1376,7 +1391,7 @@ namespace EduHub.BusinessLogic
 
             return courses.Select(c =>
             {
-                var approval = GetOrDefaultApproval(meta, c.Id);
+                var approval = GetOrDefaultApproval(meta, c.Id, c.Status);
                 meta.CourseTags.TryGetValue(c.Id, out var tagIds);
                 revenueByCourse.TryGetValue(c.Id, out var rev);
                 var enrollments = c.CourseEnrollments?.ToList() ?? new List<CourseEnrollment>();
@@ -1461,15 +1476,45 @@ namespace EduHub.BusinessLogic
             .ToList();
         }
 
-        private static CourseApprovalRecord GetOrDefaultApproval(AdminMetadataData meta, int courseId)
+        private static CourseApprovalRecord GetOrDefaultApproval(AdminMetadataData meta,int courseId, string dbStatus)
         {
-            if (meta.CourseApprovals.TryGetValue(courseId, out var rec))
+            meta.CourseApprovals.TryGetValue(courseId, out var rec);
+
+            // Instructor submitted the course
+            if (string.Equals(dbStatus, "Pending", StringComparison.OrdinalIgnoreCase))
+            {
+                return new CourseApprovalRecord
+                {
+                    CourseId = courseId,
+                    Status = CourseApprovalStatuses.Pending,
+                    IsFeatured = rec?.IsFeatured ?? false
+                };
+            }
+
+            // Admin approved the course
+            if (string.Equals(dbStatus, "Published", StringComparison.OrdinalIgnoreCase))
+            {
+                if (rec != null)
+                {
+                    rec.Status = CourseApprovalStatuses.Approved;
+                    return rec;
+                }
+
+                return new CourseApprovalRecord
+                {
+                    CourseId = courseId,
+                    Status = CourseApprovalStatuses.Approved
+                };
+            }
+
+            // Keep previous admin decision if available
+            if (rec != null)
                 return rec;
 
             return new CourseApprovalRecord
             {
                 CourseId = courseId,
-                Status = CourseApprovalStatuses.Approved
+                Status = CourseApprovalStatuses.Rejected
             };
         }
 

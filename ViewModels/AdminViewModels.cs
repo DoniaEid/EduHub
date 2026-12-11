@@ -134,7 +134,7 @@ namespace EduHub.ViewModels
         public int ReviewsCount { get; set; }
         public decimal TotalRevenue { get; set; }
         public double AverageCompletion { get; set; }
-        public string ApprovalStatus { get; set; } = CourseApprovalStatuses.Approved;
+        public string ApprovalStatus { get; set; }
         public string? ReviewNotes { get; set; }
         public string? ReviewedBy { get; set; }
         public DateTime? ReviewedAt { get; set; }

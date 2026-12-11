@@ -35,7 +35,7 @@
                 }
                 (@Model.CourseReviews.Count reviews)
             </span>
-            <span>👥 @studentCount students</span>
+            <span>👥 @(Model.CourseEnrollments?.Count ?? 0) students</span>
         </div>
 
         <div style="margin-top: 15px; font-size: 14px;">
@@ -74,38 +74,54 @@
             @foreach (var sec in Model.Sections)
             {
                 var secMins = Math.Round(sec.Lessons.Sum(l => l.DurationInSeconds) / 60);
+
                 <div class="card mb-2 shadow-sm border">
-                    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <div class="card-header bg-light d-flex justify-content-between align-items-center"
+                         style="cursor: pointer;"
+                         data-bs-toggle="collapse"
+                         data-bs-target="#section-@sec.Id"
+                         aria-expanded="true">
+
                         <strong>Section @sec.Order: @sec.Title</strong>
-                        <span>@secMins mins ⌃</span>
+                        <span class="text-muted" style="font-size: 14px;">
+                            @secMins mins <i class="bi bi-chevron-down ms-1"></i>
+                        </span>
                     </div>
-                    <ul class="list-group list-group-flush">
-                        @foreach (var lesson in sec.Lessons)
-                        {
-                            var lessonMins = Math.Round(lesson.DurationInSeconds / 60);
-                            <li class="list-group-item d-flex justify-content-between align-items-center">
-                                <span>▶️ @lesson.Title</span>
-                                <div>
-                                    @if (lesson.IsPreview)
-                                    {
-                                        <a href="/Course/Preview/@lesson.Id" class="btn btn-sm btn-primary me-2">Preview</a>
-                                    }
-                                    <span class="text-muted" style="font-size: 13px;">@lessonMins mins</span>
-                                </div>
-                            </li>
-                        }
-                    </ul>
+
+                    <div id="section-@sec.Id" class="collapse show">
+                        <ul class="list-group list-group-flush">
+                            @foreach (var lesson in sec.Lessons)
+                            {
+                                var lessonMins = Math.Round(lesson.DurationInSeconds / 60);
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span><i class="bi bi-play-circle text-muted me-2"></i> @lesson.Title</span>
+                                    <div>
+                                        @if (lesson.IsPreview)
+                                        {
+                                            <a asp-controller="Course" asp-action="Preview" asp-route-lessonId="@lesson.Id" class="btn btn-sm btn-primary me-2">Preview</a>
+                                        }
+                                        <span class="text-muted" style="font-size: 13px;">@lessonMins mins</span>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
                 </div>
             }
         </div>
-
         <div class="mt-5">
             <h3>Meet your Instructor</h3>
             <div class="card p-4 shadow-sm d-flex align-items-center" style="flex-direction: row;">
-
+               
                 @if (!string.IsNullOrEmpty(Model.Instructor?.User?.ProfileImage))
                 {
-                    <img src="@Model.Instructor.User.ProfileImage" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin-right: 20px;" />
+                    var imgSrc = Model.Instructor.User.ProfileImage.StartsWith("http")
+                                  ? Model.Instructor.User.ProfileImage
+                                  : "/Images/" + Model.Instructor.User.ProfileImage;
+
+                    <img src="@imgSrc"
+                         style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; margin-right: 20px;"
+                         onerror="this.src='https://via.placeholder.com/80?text=No+Image'" />
                 }
                 else
                 {
@@ -113,7 +129,6 @@
                         @(Model.Instructor?.User?.FullName?.Substring(0, 1).ToUpper() ?? "I")
                     </div>
                 }
-
                 <div>
                     <h5 class="mb-1"><a href="/Instructor/Profile/@Model.InstructorId" class="text-dark text-decoration-none">@(Model.Instructor?.User?.FullName ?? "Instructor")</a></h5>
                     <p class="text-muted mb-0" style="font-size: 14px;">Senior Software Architect & Best-Selling Educator</p>
@@ -130,8 +145,11 @@
                 foreach (var review in Model.CourseReviews)
                 {
                     <div class="card mb-2 p-3 shadow-sm">
-                        <strong>@review.Student?.User?.FullName</strong>
-                        <span class="text-warning">(@review.Rating ★)</span>
+
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong><i class="bi bi-person-circle me-1"></i> @(review.Student?.User?.FullName ?? "Student")</strong>
+                            <span class="text-warning fw-bold">(@review.Rating ★)</span>
+                        </div>
                         <p class="mb-0 mt-2">@review.Comment</p>
                     </div>
                 }
@@ -148,10 +166,9 @@
             <div class="card mt-5 p-4 border-0" style="border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); background-color: #fcfcfc;">
                 <h4 class="fw-bold mb-3">Write a Review</h4>
                 
-                <form asp-action="AddReview" method="post">
+            <form id="reviewForm" asp-action="AddReview" method="post">
                     <input type="hidden" name="CourseId" value="@Model.Id" />
                     
-                    <!-- النجوم -->
                     <div class="rating-stars mb-3 d-flex gap-1" style="font-size: 24px;">
                         <input type="hidden" name="Rating" id="ratingValue" required />
                         <i class="bi bi-star text-secondary" style="cursor: pointer;" onclick="setRating(1)" onmouseover="hoverRating(1)" onmouseout="resetRating()"></i>
@@ -175,17 +192,16 @@
     <div style="flex: 1;">
         <div class="card p-3 shadow-sm sticky-top" style="top: 20px; border-radius: 12px;">
 
-            <div style="position: relative;">
-                <img src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://via.placeholder.com/400x200" : Model.ImageUrl)" class="img-fluid rounded" alt="Course Image" />
-                <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);">
-                    <a href="/Course/Preview/@Model.Id" class="btn btn-light rounded-circle shadow" style="width: 60px; height: 60px; font-size: 24px; padding-left: 18px; padding-top: 12px;">▶</a>
-                </div>
-                <p class="text-center text-white mt-1" style="position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.5); margin: 0; padding: 5px;">Preview This Course</p>
+            <div class="mb-3">
+                <img src="/Images/@(string.IsNullOrEmpty(Model.ImageUrl) ? "default-course.jpg" : Model.ImageUrl)"
+                     class="img-fluid rounded"
+                     alt="Course Image"
+                     style="width: 100%; object-fit: cover; max-height: 250px;"
+                     onerror="this.src='https://via.placeholder.com/400x200?text=Course+Image'">
             </div>
 
             <h2 class="mt-4 mb-3">@(Model.IsFree ? "Free" : $"${Model.BasePrice}")</h2>
 
-            <button class="btn btn-success w-100 mb-2" style="background-color: #198754; border-radius: 8px;">Go to Learning</button>
             <a href="#" id="btnAddToWishlistDetails" data-id="@Model.Id" class="btn btn-outline-dark w-100 mb-2" style="border-radius: 8px;">♡ Add To Wishlist</a>
           <button id="btnAddToCartDetails" data-id="@Model.Id" class="btn btn-outline-dark w-100 mt-2" style="border-radius: 8px;">🛒 Add to Cart</button>
 
@@ -297,6 +313,34 @@
         });
     }
 </script>
+    <script>
+        $(document).ready(function () {
+            $('#reviewForm').on('submit', function (e) {
+                e.preventDefault(); 
+
+                var form = $(this);
+                var url = form.attr('action');
+                var data = form.serialize();
+
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    data: data,
+                    success: function (response) {
+                        if (response.success) {
+                            alert('Review submitted successfully!');
+                            location.reload(); 
+                        } else {
+                            alert('You must enroll in this course to leave a review.');
+                        }
+                    },
+                    error: function () {
+                        alert('An error occurred while submitting the review.');
+                    }
+                });
+            });
+        });
+    </script>
 }
 }
 

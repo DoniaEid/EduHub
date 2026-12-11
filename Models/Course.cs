@@ -22,7 +22,7 @@
 
         public decimal NumberOfHours { get; set; }
 
-
+        public string Status { get; set; } = "Draft";
         public bool IsFree{ get; set; }
 
         public int CategoryId { get; set; }

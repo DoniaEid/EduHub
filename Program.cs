@@ -1,6 +1,7 @@
 
-using Stripe;
 using EduHub.Services;
+using Stripe;
+
 namespace EduHub
 {
     public class Program
@@ -8,12 +9,14 @@ namespace EduHub
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
+            builder.Services.AddHttpClient();
 
             StripeConfiguration.ApiKey = builder.Configuration["Stripe:SecretKey"];
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
             builder.Services.AddHttpContextAccessor();
+ 
 
             // DbContext
             builder.Services.AddDbContext<EduHubDbContext>(options =>
@@ -39,6 +42,9 @@ namespace EduHub
             builder.Services.AddScoped<CartBL>();
             builder.Services.AddScoped<WishlistBL>();
             builder.Services.AddScoped<CourseBL>();
+            builder.Services.AddScoped<QuizBL>();
+            builder.Services.AddScoped<InstructorBL>();
+
 
             // Session
             builder.Services.AddSession(options =>
@@ -47,9 +53,6 @@ namespace EduHub
                 options.Cookie.HttpOnly = true;
                 options.Cookie.IsEssential = true;
             });
-
-
-
             builder.Services.AddHttpClient("Certifier", client =>
             {
                 client.BaseAddress = new Uri(
@@ -59,6 +62,7 @@ namespace EduHub
                     "Certifier-Version", "2022-10-26");
             });
             builder.Services.AddScoped<CertificatePdfService>();
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.

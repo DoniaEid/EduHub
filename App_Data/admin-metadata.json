@@ -7,6 +7,38 @@
       "ReviewedBy": "eduhub@eduhub.com",
       "ReviewedAt": "2026-12-10T19:39:47.7678591Z",
       "IsFeatured": false
+    },
+    "33": {
+      "CourseId": 33,
+      "Status": "Approved",
+      "ReviewNotes": null,
+      "ReviewedBy": "eduhub@eduhub.com",
+      "ReviewedAt": "2026-12-10T23:54:26.3901873Z",
+      "IsFeatured": false
+    },
+    "36": {
+      "CourseId": 36,
+      "Status": "Approved",
+      "ReviewNotes": null,
+      "ReviewedBy": "eduhub@eduhub.com",
+      "ReviewedAt": "2026-12-11T02:29:37.2917216Z",
+      "IsFeatured": false
+    },
+    "31": {
+      "CourseId": 31,
+      "Status": "Approved",
+      "ReviewNotes": null,
+      "ReviewedBy": "eduhub@eduhub.com",
+      "ReviewedAt": "2026-12-11T07:06:52.9530376Z",
+      "IsFeatured": false
+    },
+    "32": {
+      "CourseId": 32,
+      "Status": "Pending",
+      "ReviewNotes": null,
+      "ReviewedBy": "eduhub@eduhub.com",
+      "ReviewedAt": "2026-12-11T08:26:47.8859831Z",
+      "IsFeatured": false
     }
   },
   "Tags": [
@@ -65,6 +97,78 @@
     "EnableReviewsModeration": false
   },
   "AuditLogs": [
+    {
+      "Id": 18,
+      "Timestamp": "2026-12-11T08:26:48.1580107Z",
+      "AdminEmail": "eduhub@eduhub.com",
+      "Action": "Course Pending",
+      "Target": "Mvc",
+      "Details": null
+    },
+    {
+      "Id": 17,
+      "Timestamp": "2026-12-11T08:17:30.4711362Z",
+      "AdminEmail": "eduhub@eduhub.com",
+      "Action": "Course Approved",
+      "Target": "Mvc",
+      "Details": null
+    },
+    {
+      "Id": 16,
+      "Timestamp": "2026-12-11T07:06:53.0443905Z",
+      "AdminEmail": "eduhub@eduhub.com",
+      "Action": "Course Approved",
+      "Target": "BI",
+      "Details": null
+    },
+    {
+      "Id": 15,
+      "Timestamp": "2026-12-11T06:58:41.7261383Z",
+      "AdminEmail": "eduhub@eduhub.com",
+      "Action": "Create User",
+      "Target": "Huda@gmail.com",
+      "Details": "Role: Instructor"
+    },
+    {
+      "Id": 14,
+      "Timestamp": "2026-12-11T02:29:37.3121804Z",
+      "AdminEmail": "eduhub@eduhub.com",
+      "Action": "Course Approved",
+      "Target": "jjkgkgui",
+      "Details": null
+    },
+    {
+      "Id": 13,
+      "Timestamp": "2026-12-11T02:21:15.3385102Z",
+      "AdminEmail": "eduhub@eduhub.com",
+      "Action": "Delete Course",
+      "Target": "jkjhihi",
+      "Details": "Course #35 deleted"
+    },
+    {
+      "Id": 12,
+      "Timestamp": "2026-12-10T23:54:26.4866941Z",
+      "AdminEmail": "eduhub@eduhub.com",
+      "Action": "Course Approved",
+      "Target": "nfhfj",
+      "Details": null
+    },
+    {
+      "Id": 11,
+      "Timestamp": "2026-12-10T23:48:18.7515357Z",
+      "AdminEmail": "eduhub@eduhub.com",
+      "Action": "Delete Course",
+      "Target": "qwertyui",
+      "Details": "Course #32 deleted"
+    },
+    {
+      "Id": 10,
+      "Timestamp": "2026-12-10T22:47:49.3487693Z",
+      "AdminEmail": "eduhub@eduhub.com",
+      "Action": "Create User",
+      "Target": "molan@gmail.com",
+      "Details": "Role: Instructor"
+    },
     {
       "Id": 9,
       "Timestamp": "2026-12-10T19:39:47.8519304Z",

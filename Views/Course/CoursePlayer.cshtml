@@ -1,5 +1,4 @@
-﻿
-@model EduHub.ViewModels.CoursePlayerViewModel
+﻿@model EduHub.ViewModels.CoursePlayerViewModel
 
 @{
     ViewData["Title"] = "Course Player";
@@ -27,14 +26,19 @@
             <span id="progressText">
                 @($"{Math.Clamp(Model.PercentageCompleted, 0.0, 100.0):F0}%")
             </span>
+
+            
+                <a asp-controller="Quiz" asp-action="TakeQuiz" asp-route-courseId="@Model.CourseId" class="btn btn-warning fw-bold text-dark">
+                   <i class="bi bi-patch-question-fill"></i> Take Final Quiz
+                 </a>
             <button type="button"
                     id="certificateBtn"
-                    class="btn-main certificate-btn @(Model.PercentageCompleted >= 100 ? "completed" : "")"
                     data-course-id="@Model.CourseId"
-                    disabled="@(Model.PercentageCompleted < 100)">
+                    class="btn-main certificate-btn @(Model.PercentageCompleted >= 100 && Model.IsQuizPassed ? "completed" : "")"
+                    disabled="@(Model.PercentageCompleted < 100 || !Model.IsQuizPassed)">
                 Get Certificate
             </button>
-
+            
             <div id="certificateMessage"></div>
         </div>
     </header>
@@ -90,6 +94,8 @@
                     <p id="lessonDesc" class="lesson-description">
                         Select a lesson to view its description.
                     </p>
+
+                    <div id="resourceContainer" class="mt-3"></div>
 
                 </div>
 
@@ -182,10 +188,8 @@
                 <ul id="questionsList" class="item-list"></ul>
 
             </section>
+
             <section class="tab-panel" id="announcements" hidden>
-
-
-                
 
                 <div class="announcements-container" id="announcementsContainer">
 
@@ -243,6 +247,7 @@
                                         data-title="@lesson.Title"
                                         data-description="@lesson.Description"
                                         data-video-url="@lesson.VideoUrl"
+                                        data-resource-url="@lesson.ResourceUrl"
                                         data-watched-seconds="@watchedSeconds"
                                         data-progress-percentage="@percentage">
 
@@ -451,16 +456,24 @@
 
                     document.getElementById('progressText').textContent =
                         `${Math.round(courseProgress)}%`;
+
                     const certificateBtn =
                         document.getElementById('certificateBtn');
 
-                    if (courseProgress >= 100) {
+                    const isQuizPassed = @Model.IsQuizPassed.ToString().ToLower();
+
+                    if (courseProgress >= 100 && isQuizPassed) {
+
                         certificateBtn.disabled = false;
                         certificateBtn.classList.add("completed");
+
                     } else {
+
                         certificateBtn.disabled = true;
                         certificateBtn.classList.remove("completed");
+
                     }
+
                 }
 
             }).fail(function (xhr) {
@@ -500,6 +513,33 @@
 
             document.getElementById('lessonDesc').textContent =
                 lessonElement.dataset.description || '';
+
+            const resourceUrl = (lessonElement.dataset.resourceUrl || '').trim();
+            const resourceContainer = document.getElementById('resourceContainer');
+            if (resourceContainer) {
+                if (resourceUrl) {
+                    const href = resourceUrl.startsWith('/')
+                        ? resourceUrl
+                        : `/Resources/${encodeURIComponent(resourceUrl)}`;
+
+                    const link = document.createElement('a');
+                    link.href = href;
+                    link.target = '_blank';
+                    link.rel = 'noopener noreferrer';
+                    link.className = 'btn btn-outline-primary btn-sm mt-2';
+
+                    const icon = document.createElement('i');
+                    icon.className = 'bi bi-file-earmark-pdf';
+
+                    link.appendChild(icon);
+                    link.appendChild(document.createTextNode(' Download Resource'));
+
+                    resourceContainer.replaceChildren(link);
+                } else {
+                    resourceContainer.replaceChildren();
+                }
+            }
+            // ==============================================================
 
             // Update active lesson
             document.querySelectorAll('.lesson-item').forEach(item => {
@@ -1176,12 +1216,12 @@
 
             if (!currentLessonId) {
                 $("#announcementsContainer").html(`
-                    <div class="announcement-empty">
-                        <i class="fa-solid fa-bell"></i>
-                        <h3>Please select a lesson</h3>
-                        <p>Select a lesson first to view its announcements.</p>
-                    </div>
-                `);
+                            <div class="announcement-empty">
+                                <i class="fa-solid fa-bell"></i>
+                                <h3>Please select a lesson</h3>
+                                <p>Select a lesson first to view its announcements.</p>
+                            </div>
+                        `);
                 return;
             }
 
@@ -1198,11 +1238,11 @@
             const requestId = ++announcementRequestId;
 
             container.html(`
-                <p class="no-announcements">
-                    <i class="fa-solid fa-spinner fa-spin"></i>
-                    Loading announcements...
-                </p>
-            `);
+                        <p class="no-announcements">
+                            <i class="fa-solid fa-spinner fa-spin"></i>
+                            Loading announcements...
+                        </p>
+                    `);
 
             $.ajax({
 
@@ -1220,12 +1260,12 @@
                     if (!response || response.length === 0) {
 
                         container.html(`
-                            <div class="announcement-empty">
-                                <i class="fa-solid fa-bell"></i>
-                                <h3>No announcements yet</h3>
-                                <p>There are no announcements for this lesson currently.</p>
-                            </div>
-                        `);
+                                    <div class="announcement-empty">
+                                        <i class="fa-solid fa-bell"></i>
+                                        <h3>No announcements yet</h3>
+                                        <p>There are no announcements for this lesson currently.</p>
+                                    </div>
+                                `);
 
                         return;
                     }
@@ -1280,36 +1320,36 @@
                                 info.append(dateElement);
                             }
                         }
-                card.append(info);
+                        card.append(info);
 
-                if (fileUrl && /^(https?:\/\/|\/)/i.test(fileUrl)) {
+                        if (fileUrl && /^(https?:\/\/|\/)/i.test(fileUrl)) {
 
-                    const fileActions = $("<div>")
-                        .addClass("announcement-actions");
+                            const fileActions = $("<div>")
+                                .addClass("announcement-actions");
 
-                    // View PDF
-                    const viewButton = $("<a>")
-                        .addClass("announcement-file view-pdf-btn")
-                        .attr("href", fileUrl)
-                        .attr("target", "_blank")
-                        .attr("rel", "noopener noreferrer")
-                        .html('<i class="fa-solid fa-eye"></i> View PDF');
+                            // View PDF
+                            const viewButton = $("<a>")
+                                .addClass("announcement-file view-pdf-btn")
+                                .attr("href", fileUrl)
+                                .attr("target", "_blank")
+                                .attr("rel", "noopener noreferrer")
+                                .html('<i class="fa-solid fa-eye"></i> View PDF');
 
-                    // Download PDF
-                    const downloadButton = $("<a>")
-                        .addClass("announcement-file download-pdf-btn")
-                        .attr("href", fileUrl)
-                        .attr("download", "")
-                        .html('<i class="fa-solid fa-download"></i> Download PDF');
+                            // Download PDF
+                            const downloadButton = $("<a>")
+                                .addClass("announcement-file download-pdf-btn")
+                                .attr("href", fileUrl)
+                                .attr("download", "")
+                                .html('<i class="fa-solid fa-download"></i> Download PDF');
 
-                    fileActions.append(viewButton, downloadButton);
+                            fileActions.append(viewButton, downloadButton);
 
-                    card.append(fileActions);
-                }
+                            card.append(fileActions);
+                        }
 
-                container.append(card);
+                        container.append(card);
 
-                });
+                    });
 
                 },
 
@@ -1323,19 +1363,18 @@
                     );
 
                     container.html(`
-                        <div class="announcement-empty">
-                            <i class="fa-solid fa-circle-exclamation"></i>
-                            <h3>Unable to load announcements</h3>
-                            <p>Please try again later.</p>
-                        </div>
-                    `);
+                                <div class="announcement-empty">
+                                    <i class="fa-solid fa-circle-exclamation"></i>
+                                    <h3>Unable to load announcements</h3>
+                                    <p>Please try again later.</p>
+                                </div>
+                            `);
 
                 }
 
             });
 
         }
-
 
 
         // Get Certificate
@@ -1346,6 +1385,11 @@
             const message = $("#certificateMessage");
 
             if (button.prop("disabled")) return;
+
+            if (!courseId) {
+                message.text("Course ID is missing.");
+                return;
+            }
 
             // Open a blank tab immediately to avoid popup blocking
             const pdfWindow = window.open("", "_blank");
@@ -1373,7 +1417,9 @@
 
                     } else {
 
-                        pdfWindow.close();
+                        if (pdfWindow) {
+                            pdfWindow.close();
+                        }
 
                         message.text(
                             response.message || "Could not generate certificate."
@@ -1386,7 +1432,9 @@
 
                 error: function (xhr) {
 
-                    pdfWindow.close();
+                    if (pdfWindow) {
+                        pdfWindow.close();
+                    }
 
                     message.text(
                         xhr.responseJSON?.message ||
@@ -1398,7 +1446,5 @@
                 }
             });
         });
-
     </script>
 }
-

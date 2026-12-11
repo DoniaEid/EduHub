@@ -1,0 +1,90 @@
+﻿@model EduHub.Models.Quiz
+
+@{
+    ViewData["Title"] = "Manage Quiz";
+}
+
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold m-0">Final Course Quiz</h2>
+            <p class="text-muted m-0">Passing Score: @Model.PassingScore%</p>
+        </div>
+        <a asp-action="ManageCurriculum" asp-route-id="@ViewBag.CourseId" class="btn btn-outline-secondary">Back to Curriculum</a>
+    </div>
+
+    <div class="row">
+
+        <div class="col-md-7">
+            <h4 class="fw-bold mb-3">Current Questions (@Model.Questions.Count)</h4>
+
+            @if (!Model.Questions.Any())
+            {
+                <div class="alert alert-info">No questions yet. Add your first question from the form.</div>
+            }
+            else
+            {
+                int index = 1;
+                foreach (var q in Model.Questions)
+                {
+                    <div class="card shadow-sm border-0 mb-3 p-3">
+                        <h6 class="fw-bold">@index. @q.QuestionText</h6>
+                        <ul class="list-unstyled mt-2 mb-1 text-muted" style="font-size: 14px;">
+                            <li>A: @q.OptionA</li>
+                            <li>B: @q.OptionB</li>
+                            <li>C: @q.OptionC</li>
+                            <li>D: @q.OptionD</li>
+                        </ul>
+                        <span class="badge bg-success">Correct Answer: @q.CorrectAnswer</span>
+                    </div>
+                    index++;
+                }
+            }
+        </div>
+
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0 p-4 sticky-top" style="top: 20px;">
+                <h4 class="fw-bold mb-3">Add New Question</h4>
+                <form asp-action="AddQuestion" method="post">
+                    <input type="hidden" name="CourseId" value="@ViewBag.CourseId" />
+                    <input type="hidden" name="QuizId" value="@Model.Id" />
+
+                    <div class="mb-3">
+                        <label class="fw-bold">Question Text</label>
+                        <textarea name="QuestionText" class="form-control" rows="2" required></textarea>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="fw-bold">Option A</label>
+                        <input type="text" name="OptionA" class="form-control" required />
+                    </div>
+                    <div class="mb-2">
+                        <label class="fw-bold">Option B</label>
+                        <input type="text" name="OptionB" class="form-control" required />
+                    </div>
+                    <div class="mb-2">
+                        <label class="fw-bold">Option C</label>
+                        <input type="text" name="OptionC" class="form-control" required />
+                    </div>
+                    <div class="mb-2">
+                        <label class="fw-bold">Option D</label>
+                        <input type="text" name="OptionD" class="form-control" required />
+                    </div>
+
+                    <div class="mb-3 mt-3">
+                        <label class="fw-bold">Correct Answer</label>
+                        <select name="CorrectAnswer" class="form-select" required>
+                            <option value="">Choose...</option>
+                            <option value="A">Option A</option>
+                            <option value="B">Option B</option>
+                            <option value="C">Option C</option>
+                            <option value="D">Option D</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Add Question</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

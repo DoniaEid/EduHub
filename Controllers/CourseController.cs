@@ -37,6 +37,16 @@ namespace EduHub.Controllers
                 success = result
             });
         }
+        public async Task<IActionResult> Preview(int lessonId)
+        {
+            var lesson = await _courseBL.GetLessonForPreviewAsync(lessonId);
+
+            if (lesson == null)
+            {
+                return NotFound("Lesson not found or not available for preview.");
+            }
+            return View(lesson);
+        }
         public async Task<IActionResult> Details(int id)
         {
             var course = await _courseBL.GetCourseDetailsAsync(id);

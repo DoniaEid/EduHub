@@ -1,0 +1,197 @@
+﻿@model EduHub.ViewModels.CreateCourseViewModel
+
+@{
+    ViewData["Title"] = "Create Course";
+}
+
+<div class="container mt-5 mb-5" style="max-width: 800px;">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold m-0">Create a New Course</h2>
+        <a asp-action="Dashboard" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+
+    <!-- Stepper -->
+    <div class="d-flex justify-content-between mb-4">
+        <div class="step active text-center" id="step-indicator-1">
+            <div class="circle">1</div>
+            <small>Basic Info</small>
+        </div>
+        <div class="step text-center" id="step-indicator-2">
+            <div class="circle">2</div>
+            <small>Details</small>
+        </div>
+        <div class="step text-center" id="step-indicator-3">
+            <div class="circle">3</div>
+            <small>Publish</small>
+        </div>
+    </div>
+    <form asp-action="CreateCourse" method="post" enctype="multipart/form-data" id="courseForm">
+        <div asp-validation-summary="All" class="text-danger fw-bold mb-3"></div>
+        <div class="wizard-step" id="step-1">
+            <div class="card shadow-sm border-0 p-4">
+                <h4 class="fw-bold mb-3">Basic Info</h4>
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="fw-bold">Course Title</label>
+                    <input asp-for="Title" class="form-control" placeholder="e.g. Advanced ASP.NET Core MVC" />
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="fw-bold">Description</label>
+                    <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="CategoryId" class="fw-bold">Category</label>
+                        <select asp-for="CategoryId" asp-items="Model.Categories" class="form-select">
+                            <option value="">Select Category...</option>
+                        </select>
+                        <span asp-validation-for="CategoryId" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Level" class="fw-bold">Level</label>
+                        <select asp-for="Level" class="form-select">
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="text-end mt-4">
+                    <button type="button" class="btn btn-primary px-4" onclick="nextStep(2)">Next</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="wizard-step d-none" id="step-2">
+            <div class="card shadow-sm border-0 p-4">
+                <h4 class="fw-bold mb-3">What will students learn?</h4>
+
+                <div id="outcomes-container">
+                    <div class="input-group mb-2">
+                        <input type="text" name="LearningOutcomes" class="form-control" placeholder="e.g. Build scalable web applications" />
+                    </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addOutcome()"><i class="bi bi-plus"></i> Add another</button>
+
+                <div class="mb-3">
+                    <label asp-for="ImageUrl" class="fw-bold">Course Image URL (Optional)</label>
+                    <input asp-for="ImageUrl" class="form-control mb-2" placeholder="https://..." />
+
+                    <label asp-for="ImageFile" class="fw-bold">Or Upload Image from Device</label>
+                    <input asp-for="ImageFile" type="file" class="form-control" accept="image/*" />
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="button" class="btn btn-outline-secondary" onclick="prevStep(1)">Back</button>
+                    <button type="button" class="btn btn-primary px-4" onclick="nextStep(3)">Next</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="wizard-step d-none" id="step-3">
+            <div class="card shadow-sm border-0 p-4">
+                <h4 class="fw-bold mb-3">Pricing & Publish</h4>
+
+                <div class="mb-3 form-check form-switch">
+                    <input class="form-check-input" type="checkbox" asp-for="IsFree" id="isFreeSwitch">
+                    <label class="form-check-label fw-bold" for="isFreeSwitch">Make this course Free</label>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="BasePrice" class="fw-bold">Base Price ($)</label>
+                        <input asp-for="BasePrice" type="number" step="0.01" class="form-control" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="DiscountPercentage" class="fw-bold">Discount Percentage (%)</label>
+                        <input asp-for="DiscountPercentage" type="number" step="0.01" class="form-control" placeholder="e.g. 20" />
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="DiscountPrice" class="fw-bold">Discount Price ($)</label>
+                        <input asp-for="DiscountPrice" type="number" step="0.01" class="form-control" placeholder="e.g. 80" />
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-4">
+                    <i class="bi bi-info-circle me-2"></i> Your course will be saved as a <strong>Draft</strong>. You can add sections and lessons before publishing it.
+                </div>
+
+                <div class="d-flex justify-content-between mt-4">
+                    <button type="button" class="btn btn-outline-secondary" onclick="prevStep(2)">Back</button>
+                    <button type="submit" class="btn btn-success px-4">Save as Draft</button>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        function nextStep(step) {
+            document.querySelectorAll('.wizard-step').forEach(el => el.classList.add('d-none'));
+            document.getElementById('step-' + step).classList.remove('d-none');
+            updateIndicators(step);
+        }
+
+        function prevStep(step) {
+            document.querySelectorAll('.wizard-step').forEach(el => el.classList.add('d-none'));
+            document.getElementById('step-' + step).classList.remove('d-none');
+            updateIndicators(step);
+        }
+
+        function updateIndicators(activeStep) {
+            for (let i = 1; i <= 3; i++) {
+                const indicator = document.getElementById('step-indicator-' + i);
+                if (i === activeStep) indicator.classList.add('active');
+                else indicator.classList.remove('active');
+            }
+        }
+
+        // Add dynamic outcomes
+        function addOutcome() {
+            const container = document.getElementById('outcomes-container');
+            const div = document.createElement('div');
+            div.className = 'input-group mb-2';
+            div.innerHTML = `<input type="text" name="LearningOutcomes" class="form-control" placeholder="Another learning outcome" />`;
+            container.appendChild(div);
+        }
+
+        // Toggle price section based on free switch
+        document.getElementById('isFreeSwitch').addEventListener('change', function() {
+            const priceSection = document.getElementById('priceSection');
+            if (this.checked) {
+                priceSection.style.display = 'none';
+            } else {
+                priceSection.style.display = 'block';
+            }
+        });
+    </script>
+    <style>
+        .step .circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 auto 5px;
+        }
+
+        .step.active .circle {
+            background: #2563eb;
+            color: white;
+        }
+
+        .step small {
+            color: #64748b;
+            font-weight: bold;
+        }
+    </style>
+}

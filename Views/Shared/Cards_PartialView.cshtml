@@ -14,9 +14,7 @@
                     <i class="bi bi-heart"></i>
                  </a>
 
-                    <img src="/Images/@Course.ImageUrl"
-                         alt="@Course.Title"
-                         class="course-card-img">
+                    <img src="@(Course.ImageUrl != null && Course.ImageUrl.StartsWith("http") ? Course.ImageUrl : "/Images/" + Course.ImageUrl)" alt="@Course.Title" class="course-card-img" onerror="this.src='https://via.placeholder.com/400x200'">
                 </div>
 
                 <div class="course-card-body">

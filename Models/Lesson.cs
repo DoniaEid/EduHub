@@ -14,6 +14,7 @@
 
         public int Order { get; set; }
 
+        public string? ResourceUrl { get; set; }
         public bool IsPreview { get; set; } // Indicates whether the lesson is available for preview or not
 
         public int SectionId { get; set; }

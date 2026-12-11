@@ -90,7 +90,10 @@ namespace EduHub.Controllers
 
         public async Task<IActionResult> Logout()
             {
-                await accountBL.SignOut();
+                 HttpContext.Session.Remove("UserCart");
+                 HttpContext.Session.Remove("UserWishlist");
+
+                 await accountBL.SignOut();
                 return RedirectToAction("Index", "Home");
             }
 

@@ -1,5 +1,4 @@
-﻿using System.Net.Http.Headers;
-using System.Text.Json;
+﻿
 using EduHub.Services;
 
 namespace EduHub.BusinessLogic
@@ -72,11 +71,17 @@ namespace EduHub.BusinessLogic
                     .ThenInclude(s => s.Lessons)
                 .Include(c => c.LearningOutcome)
                 .Include(c => c.CourseReviews)
+                .Include(c => c.CourseEnrollments) 
                     .ThenInclude(r => r.Student)
                         .ThenInclude(s => s.User)
                 .FirstOrDefaultAsync(c => c.Id == id);
         }
-
+        
+        public async Task<EduHub.Models.Lesson?> GetLessonForPreviewAsync(int lessonId)
+        {
+            return await _context.Set<EduHub.Models.Lesson>()
+                .FirstOrDefaultAsync(l => l.Id == lessonId && l.IsPreview);
+        }
 
         public async Task<bool> IsStudentEnrolledAsync(int courseId, string userId)
         {
@@ -104,6 +109,11 @@ namespace EduHub.BusinessLogic
             CoursePlayerViewModel coursePlayerViewModel =
                 new CoursePlayerViewModel();
 
+            var studentId = await _context.StudentProfile
+           .Where(s => s.UserId == userId)
+           .Select(s => s.Id)
+           .FirstOrDefaultAsync();
+
             coursePlayerViewModel.EnrollmentId =
                 await GetEnrollmentIdAsync(id, user);
 
@@ -127,6 +137,12 @@ namespace EduHub.BusinessLogic
                                 coursePlayerViewModel.EnrollmentId)
                     .Select(e => e.ProgressPercentage)
                     .FirstOrDefaultAsync();
+            var quiz = await _context.Quizzes.FirstOrDefaultAsync(q => q.CourseId == id);
+            if (quiz != null && studentId != 0)
+            {
+                coursePlayerViewModel.IsQuizPassed = await _context.QuizAttempts
+                    .AnyAsync(qa => qa.QuizId == quiz.Id && qa.StudentId == studentId && qa.IsPassed);
+            }
 
             return coursePlayerViewModel;
         }
@@ -141,7 +157,7 @@ namespace EduHub.BusinessLogic
             if (string.IsNullOrEmpty(userId))
                 throw new UnauthorizedAccessException();
 
-            var studentId = await _context.StudentProfiles
+            var studentId = await _context.StudentProfile
                 .Where(s => s.UserId == userId)
                 .Select(s => s.Id)
                 .FirstOrDefaultAsync();
@@ -166,7 +182,7 @@ namespace EduHub.BusinessLogic
             if (string.IsNullOrEmpty(userId))
                 throw new UnauthorizedAccessException();
 
-            var studentId = await _context.StudentProfiles
+            var studentId = await _context.StudentProfile
                 .Where(s => s.UserId == userId)
                 .Select(s => s.Id)
                 .FirstOrDefaultAsync();
@@ -280,12 +296,10 @@ namespace EduHub.BusinessLogic
 
 
 
-        // Create and save certificate
         public async Task<string?> AddCertification(
             int courseId,
             int studentId)
         {
-            // Get course and instructor
             var course = await _context.Courses
                 .Include(c => c.Instructor)
                     .ThenInclude(i => i.User)
@@ -294,15 +308,13 @@ namespace EduHub.BusinessLogic
             if (course == null || course.Instructor?.User == null)
                 return null;
 
-            // Get student
-            var student = await _context.StudentProfiles
+            var student = await _context.StudentProfile
                 .Include(s => s.User)
                 .FirstOrDefaultAsync(s => s.Id == studentId);
 
             if (student?.User == null)
                 return null;
 
-            // Check enrollment and completion
             var enrollment = await _context.CourseEnrollments
                 .FirstOrDefaultAsync(e =>
                     e.CourseId == courseId &&
@@ -312,7 +324,22 @@ namespace EduHub.BusinessLogic
                 enrollment.ProgressPercentage < 100)
                 return null;
 
-            // Prevent duplicate certificate
+            // Check final quiz if one exists
+            var quiz = await _context.Quizzes
+                .FirstOrDefaultAsync(q => q.CourseId == courseId);
+
+            if (quiz != null)
+            {
+                var passedQuiz = await _context.QuizAttempts
+                    .AnyAsync(qa =>
+                        qa.QuizId == quiz.Id &&
+                        qa.StudentId == studentId &&
+                        qa.IsPassed);
+
+                if (!passedQuiz)
+                    return null;
+            }
+
             var existingCertificate = await _context.Certificate
                 .FirstOrDefaultAsync(c =>
                     c.StudentId == studentId &&
@@ -321,7 +348,6 @@ namespace EduHub.BusinessLogic
             if (existingCertificate != null)
                 return existingCertificate.CertificateUrl;
 
-            // Generate PDF using QuestPDF
             var issuedAt = DateTime.UtcNow;
 
             var pdfBytes = _certificatePdfService.GenerateCertificate(
@@ -331,7 +357,6 @@ namespace EduHub.BusinessLogic
                 issuedAt
             );
 
-            // Save PDF inside wwwroot/Certificates
             var certificatesFolder = Path.Combine(
                 _environment.WebRootPath ?? Path.Combine(
                     _environment.ContentRootPath,
@@ -352,7 +377,6 @@ namespace EduHub.BusinessLogic
 
             var certificateUrl = $"/Certificates/{fileName}";
 
-            // Save certificate information in database
             var certificate = new Certificate
             {
                 StudentId = studentId,
@@ -369,7 +393,6 @@ namespace EduHub.BusinessLogic
 
             return certificateUrl;
         }
-
 
 
         public async Task<double> GetCourseProgressAsync(int enrollmentId)
@@ -393,7 +416,7 @@ namespace EduHub.BusinessLogic
             if (string.IsNullOrEmpty(userId))
                 throw new UnauthorizedAccessException();
 
-            var studentId = await _context.StudentProfiles
+            var studentId = await _context.StudentProfile
                 .Where(s => s.UserId == userId)
                 .Select(s => s.Id)
                 .FirstOrDefaultAsync();
@@ -433,7 +456,7 @@ namespace EduHub.BusinessLogic
             if (string.IsNullOrEmpty(userId))
                 throw new UnauthorizedAccessException();
 
-            var studentId = await _context.StudentProfiles
+            var studentId = await _context.StudentProfile
                 .Where(s => s.UserId == userId)
                 .Select(s => s.Id)
                 .FirstOrDefaultAsync();
@@ -468,7 +491,7 @@ namespace EduHub.BusinessLogic
             if (string.IsNullOrEmpty(userId))
                 throw new UnauthorizedAccessException();
 
-            var studentId = await _context.StudentProfiles
+            var studentId = await _context.StudentProfile
                 .Where(s => s.UserId == userId)
                 .Select(s => s.Id)
                 .FirstOrDefaultAsync();
@@ -514,7 +537,7 @@ namespace EduHub.BusinessLogic
 
         public async Task<int> GetStudentIdAsync(string userId)
         {
-            return await _context.StudentProfiles
+            return await _context.StudentProfile
                 .Where(s => s.UserId == userId)
                 .Select(s => s.Id)
                 .FirstOrDefaultAsync();

@@ -1,0 +1,49 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<EduHub.Models.IdenityUser.ApplicationUser> UserManager
+@{
+    var user = await UserManager.GetUserAsync(User);
+    var instructorName = user?.FullName ?? "Instructor";
+    var profilePic = string.IsNullOrEmpty(user?.ProfileImage)
+                     ? "https://via.placeholder.com/150"
+                     : (user.ProfileImage.StartsWith("http") ? user.ProfileImage : "/Images/" + user.ProfileImage);
+}
+
+<div class="px-4 mb-4 pb-3 border-bottom text-center">
+  
+    <img src="@profilePic"
+         class="rounded-circle mb-2"
+         style="width: 70px; height: 70px; object-fit: cover; border: 2px solid #2563eb;"
+         onerror="this.src='https://via.placeholder.com/150'" />
+
+    <h6 class="fw-bold m-0">@instructorName</h6>
+    <small class="text-muted">@user?.Email</small>
+</div>
+
+<ul class="nav flex-column mb-auto">
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Instructor" asp-action="Dashboard">
+            <i class="bi bi-grid-1x2"></i> Dashboard
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Instructor" asp-action="CreateCourse">
+            <i class="bi bi-plus-circle"></i> Create Course
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Instructor" asp-action="Questions">
+            <i class="bi bi-chat-dots"></i> Q&A
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Instructor" asp-action="EditProfile">
+            <i class="bi bi-person"></i> Profile Settings
+        </a>
+    </li>
+    <li class="nav-item mt-3">
+        <hr class="mx-3">
+        <a class="nav-link text-danger" asp-controller="Account" asp-action="Logout">
+            <i class="bi bi-box-arrow-right"></i> Sign Out
+        </a>
+    </li>
+</ul>
